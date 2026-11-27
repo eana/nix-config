@@ -47,6 +47,31 @@ let
     )
   );
 
+  # OpenCode V2 reads terminal settings from one global cli.json; HM's
+  # programs.opencode.tui writes the now-ignored tui.json instead. But
+  # OpenCode treats cli.json as live state (it rewrites it via rename on
+  # theme/keybind/settings changes), which replaces a managed symlink with a
+  # plain file. So this is seeded once, below, instead of kept as a symlink.
+  cliJson = jsonFormat.generate "opencode-cli.json" {
+    "$schema" = "https://opencode.ai/v2/cli.json";
+    # Show pasted text instead of a "[Pasted ~N lines]" placeholder.
+    prompt.paste = "full";
+    theme.name = tuiTheme;
+    keybinds = {
+      "session.export" = "none";
+      "session.first" = "ctrl+home";
+      "session.last" = "ctrl+end";
+      "terminal.suspend" = "none";
+    };
+    diffs.wrap = "word";
+    session = {
+      sidebar = "auto";
+      scrollbar = false;
+      thinking = "hide";
+    };
+    animations = true;
+  };
+
   baseContext = builtins.readFile ./base-context.md;
 
   ticketAgent = model: description: ''
@@ -92,33 +117,19 @@ in
       ++ lib.optionals cfg.garmin.enable [ garmin-mcp ]
       ++ lib.optional repoWikiEnabled repo-wiki;
 
+    # Seed cli.json once instead of linking it: OpenCode rewrites the file
+    # via rename() on theme/keybind/settings changes, which would unlink a
+    # home-manager-managed symlink on first run anyway.
+    home.activation.opencodeCliJsonSeed = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+      target="$HOME/.config/opencode/cli.json"
+      if [ ! -e "$target" ]; then
+        install -Dm600 ${cliJson} "$target"
+      fi
+    '';
+
     xdg.configFile = {
       "snip/config.toml" = mkIf cfg.snip.enable {
         source = ../../../assets/.config/snip/config.toml;
-      };
-
-      # HACK: home-manager's programs.opencode.tui writes tui.json, which
-      # OpenCode V2 no longer reads - terminal settings moved to one global
-      # cli.json. Install cli.json directly until HM exposes a cli option.
-      # No upstream issue tracked; remove this workaround once HM gains one.
-      "opencode/cli.json".source = jsonFormat.generate "opencode-cli.json" {
-        "$schema" = "https://opencode.ai/v2/cli.json";
-        # Show pasted text instead of a "[Pasted ~N lines]" placeholder.
-        prompt.paste = "full";
-        theme.name = tuiTheme;
-        keybinds = {
-          "session.export" = "none";
-          "session.first" = "ctrl+home";
-          "session.last" = "ctrl+end";
-          "terminal.suspend" = "none";
-        };
-        diffs.wrap = "word";
-        session = {
-          sidebar = "auto";
-          scrollbar = false;
-          thinking = "hide";
-        };
-        animations = true;
       };
 
       "opencode/agents/ticket-planner.md" = mkIf ticketAgentsEnabled {
@@ -159,7 +170,7 @@ in
         inherit (pluginConfig) plugin;
       };
 
-      # Terminal settings live in cli.json (see xdg.configFile above), not here.
+      # Terminal settings live in cli.json (see home.activation above), not here.
       # OpenCode V2 ignores tui.json entirely.
 
       context = baseContext + cfg.extraContext;
