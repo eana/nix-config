@@ -32,6 +32,10 @@ in
     # "uninstall" removes the app bundle and receipt but keeps user data.
     # TODO: restore "zap" if nix-darwin ever runs brew outside the root chain.
     onActivation.cleanup = "uninstall";
+    # Upgrade casks on activation; without this brew bundle runs --no-upgrade.
+    # google-chrome, protonvpn and vlc set auto_updates, so they need greedy.
+    onActivation.upgrade = true;
+    greedyCasks = true;
     taps = [
       "homebrew/homebrew-core"
       "homebrew/homebrew-cask"
