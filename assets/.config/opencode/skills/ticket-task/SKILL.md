@@ -132,6 +132,25 @@ Summary, when done:
    - TDD when a test can express the acceptance: write the failing test, run it
      and confirm it fails for the expected reason, implement the minimum, run it
      and confirm it passes.
+   - **Seam first.** Name the public boundary the test observes before writing
+     the test. Prefer an existing seam, and the highest one that reaches the
+     behavior; the ideal number of new seams is zero. Two tests are worthless
+     however green: **implementation-coupled** (mocks an internal collaborator,
+     calls a private function, or asserts through a side channel - the tell is
+     that it breaks on a refactor that left behavior unchanged) and
+     **tautological** (the assertion recomputes the expected value the way the
+     code does, e.g. `expect(add(a, b)).toBe(a + b)`; expected values come from a
+     known-good literal, a worked example or the spec, never from the code).
+   - **Bugfix: build the signal before the fix.** When the acceptance is a bug
+     that already happens, do not start from the code. Build a tight pass/fail
+     signal that is red on this bug and green on the fix, in this order: a
+     failing test at the seam that reaches it; a CLI run diffed against
+     known-good output; a replay of a captured request, payload or log; a
+     throwaway harness that exercises only the bug's path; a bisection harness
+     when it appeared between two known states. Then tighten it - faster,
+     sharper assertion, deterministic (pin time, seed RNG, freeze network). A
+     flaky 30-second loop is barely better than none. No signal means the bug is
+     not understood: keep building it, do not guess at a fix.
    - When no test can express the acceptance (docs, config, skill text), `##
      Acceptance` must say why a test does not apply and give the exact verify
      commands. Never invent a test. Run those commands and confirm they pass.

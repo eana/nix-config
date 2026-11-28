@@ -53,7 +53,32 @@ Do every step in order. Do not skip or merge steps.
    None found: ask the user once and suggest adding them to `AGENTS.md`. Never
    invent a command.
 7. **Copy plan and spec.** Copy the plan to `<feature folder>/plan.md`. If the plan
-   names a spec/design file, copy it to `spec.md`.
+   names a spec/design file, copy it to `spec.md`. Otherwise write `spec.md` from
+   the plan using this template, and say that you did. Keep headings only when the
+   plan already has a shape that fits better.
+
+   ```markdown
+   ## Problem
+   <the problem, from the user's side>
+
+   ## Solution
+   <the solution, from the user's side>
+
+   ## User Stories
+   1. As a <actor>, I want <feature>, so that <benefit>
+
+   ## Decisions
+   <modules touched, interfaces changed, schema, API contracts, architecture. No
+   file paths or code snippets, they go stale. Where a choice was made against a
+   live alternative, list both and say why the rejected one lost: that is what
+   makes step 10 write an ADR.>
+
+   ## Testing
+   <the seams the acceptance tests observe, and prior art for them in the repo>
+
+   ## Out of Scope
+   <what this deliberately does not do>
+   ```
 8. **Split.** Dispatch a fresh splitter subagent (agent `ticket-planner` if it
    exists, otherwise the default subagent) with this instruction: "Load the
    ticket-task skill and follow its Format section exactly. Split `<feature
@@ -75,6 +100,17 @@ Do every step in order. Do not skip or merge steps.
      Format, with `Spec: spec.md` (or `-`), `Plan: plan.md`, `ADR: -`.
    - A task too large for one agent to finish and commit in one pass: write nothing
      for it, return the reason. Do not cut it up.
+   - **Slice check.** A task is a valid slice only if it cuts a complete path
+     (schema, API, UI, tests) and its `## Acceptance` can be verified using only
+     that task's changes and the output of tasks it `Depends on`. A task that is
+     one layer of several tasks, or that needs a later task before it can be
+     verified, is a split failure: write nothing for it, return the reason. Do not
+     re-cut the plan.
+   - **Wide refactor.** When one mechanical change (a rename, a retype of a shared
+     symbol) breaks call sites across the repo so no slice can land green, report
+     the expand-contract shape instead of forcing a tracer bullet: expand (add the
+     new form beside the old), migrate in batches sized by blast radius, contract
+     (delete the old form once no caller remains, blocked by every batch).
 9. **Check.** Dispatch a separate fresh checker subagent (agent `ticket-planner`
    if it exists): "Load the ticket-task
    skill. Compare `<feature folder>` against its `plan.md` and report, without
@@ -86,7 +122,10 @@ Do every step in order. Do not skip or merge steps.
      the plan text; `## Acceptance` and `## Scope` are non-empty;
    - statuses and complexities are valid, every `Depends on` ID exists, no dependency cycle,
      no task depends on a later task in plan order;
-   - every task whose `## Scope` has more than 3 lines is `high`.
+   - every task whose `## Scope` has more than 3 lines is `high`;
+   - every task's `## Acceptance` can be verified using only that task's changes
+     and the output of tasks it `Depends on`; a task that needs a later task to be
+     verifiable is a split failure.
    Any finding, or a splitter "too large" report: show the user and stop.
    Do not commit.
 10. **ADR (only when there is a real decision).** Trigger, decided mechanically:

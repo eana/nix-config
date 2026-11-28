@@ -46,7 +46,7 @@ both repos.
 |------|---------|
 | `index.md` | Single source of truth for status and dependencies |
 | `plan.md` | The plan being executed, copied verbatim |
-| `spec.md` | Optional design or spec document |
+| `spec.md` | Spec: copied from the plan, or generated from it |
 | `TNN-<kebab-name>.md` | One task file per plan task |
 | `R01-review-fixes.md` | Optional fix task created from accepted review findings |
 | `review.md` | Findings, one verdict per finding, post-review verify lines |
@@ -71,8 +71,10 @@ ready when it is `open` and every `Depends on` ID is `done`.
    committed in the project repo and recorded in `index.md`.
 1. **Run.** `ticket-run <slug>` picks the first ready task and dispatches a fresh
    subagent running `ticket-task <slug> <ID>`.
-1. **Review round.** A reviewer writes findings to `review.md`; a separate grader
-   adds one verdict per finding.
+1. **Review round.** Two reviewer passes run one after the other on separate axes:
+   Spec (does the diff match `spec.md` and `plan.md`) and Standards (repo coding
+   standards plus a Fowler smell baseline). Both append findings to `review.md` under
+   their own heading, and a separate grader adds one verdict per finding.
 1. **R01 fixes.** Accepted findings become `R01-review-fixes.md` and run through the
    same loop as any other task.
 1. **Integrated verify.** The feature's `Verify:` commands run on the project
@@ -90,10 +92,12 @@ ready when it is `open` and every `Depends on` ID is `done`.
    `chore(tasks): start <slug> <ID>`.
 1. **Read only what you need.** The task file, the matching plan section and the
    `## Summary` of each task it depends on.
-1. **Implement.** TDD when a test can express the acceptance: write the failing
+1. **Implement.** Name the seam the test observes before writing it, and prefer an
+   existing one. TDD when a test can express the acceptance: write the failing
    test, confirm it fails for the expected reason, implement the minimum, confirm it
-   passes. Otherwise run the exact commands from `## Acceptance` or `Verify:`. When
-   no behavioral test applies, say why in one line and run the commands.
+   passes. A bugfix builds its pass/fail signal before touching the code. Otherwise
+   run the exact commands from `## Acceptance` or `Verify:`. When no behavioral test
+   applies, say why in one line and run the commands.
 1. **Checkpoint.** After each meaningful step, append
    `- <YYYY-MM-DD HH:MM> <what happened>` under `## Checkpoints`.
 1. **Scope check.** Stage the intended files and run the mechanical scope check
@@ -138,9 +142,10 @@ One review round per feature, mandatory:
    `Post-review verify: <command> -> <result>` line per command is appended to
    `review.md`.
 
-`pr.md` has the sections Why, What, How, Decision record and Open minor findings,
-describes the change itself, and must not mention tickets, tasks, reviews or agents;
-a documented `grep` enforces that before the commit. Nothing is pushed for the user.
+`pr.md` has the sections Why, What, How, Evidence, Merge danger, Decision record and
+Open minor findings, describes the change itself, and must not mention tickets, tasks,
+reviews or agents; a documented `grep` enforces that before the commit. Nothing is
+pushed for the user.
 
 ## When a task stops
 

@@ -68,13 +68,28 @@ if it exists and is not `done`, then run step 4 unless `review.md` already holds
 `Post-review verify:` line, in which case skip straight to Finish. Otherwise do all
 steps below.
 
-1. **Request.** Dispatch a fresh reviewer subagent (agent `ticket-planner` if it
-   exists): "Load the requesting-code-review
-   skill (or superpowers-requesting-code-review). Review the project repo range
-   `<merge-base of feat/<slug> and the default branch>..HEAD` against
-   `<feature folder>/spec.md` and `plan.md`. Write all findings, each with an ID,
-   severity, file:line, problem and suggested fix, to `<feature folder>/review.md`.
-   Do not edit project files. Do not commit."
+1. **Request.** Dispatch two fresh reviewer subagents one after the other (agent
+   `ticket-planner` if it exists), each on the range
+   `<merge-base of feat/<slug> and the default branch>..HEAD`, each appending its
+   findings to `<feature folder>/review.md` under its own heading. Neither edits
+   project files or commits. Two separate passes on purpose: they are two axes, and
+   one must not excuse the other. Do not merge or rerank them.
+   - **Spec.** Load `requesting-code-review` (or
+     `superpowers-requesting-code-review`), and read `<feature folder>/spec.md` and
+     `plan.md`. Report: (a) requirements asked for that are missing or partial; (b)
+     behavior in the diff that was not asked for (scope creep); (c) requirements
+     that look implemented but where the implementation is wrong. Quote the spec
+     line for each finding.
+   - **Standards.** Report (a) every place the diff violates a standard this repo
+     documents - search `AGENTS.md`, `CONTRIBUTING.md`, `CODING_STANDARDS.md` and
+     `docs/` for style rules, and cite the rule - and (b) any baseline smell
+     below, named, with the hunk quoted. A documented repo standard overrides the
+     baseline. Skip anything tooling already enforces. A smell is always a
+     judgement call, never a hard violation: Mysterious Name, Duplicated Code,
+     Feature Envy, Data Clumps, Primitive Obsession, Repeated Switches, Shotgun
+     Surgery, Divergent Change, Speculative Generality, Message Chains, Middle
+     Man, Refused Bequest.
+   Each finding gets an ID, severity, file:line, problem and suggested fix.
 2. **Receive.** Dispatch a separate fresh grading subagent (agent `ticket-planner`
    if it exists): "Load the
    receiving-code-review skill (or superpowers-receiving-code-review) and the
@@ -92,7 +107,10 @@ steps below.
    skill, subject `chore(tasks): review <slug>`."
 3. Read only the `Verdict:` lines. `R01` added: run it through the Loop (it is
    exempt from the review-point rule). It fails: STOP as in the Loop.
-   One review round only; never review again after `R01`.
+   One review round only; never review again after `R01`. Never rank the two axes
+   against each other or pick one overall worst finding: a change can pass
+   Standards and fail Spec, or the reverse, and collapsing them hides which one
+   broke.
 4. **Verify the integrated tree.** Skip this step if `review.md` already holds a
    `Post-review verify:` line; go straight to Finish. Otherwise run the `Verify:`
    commands from `index.md` on the project branch HEAD. Non-zero exit, or a command
@@ -108,8 +126,8 @@ Precondition: every task is `done` with a `Project commit` that exists and a
 `Post-review verify:` line. If not, go back to the Loop or Review. Never write
 `pr.md` without that evidence.
 
-1. Write `<feature folder>/pr.md` from `index.md`, the task summaries and the
-   verdict lines:
+1. Write `<feature folder>/pr.md` from `index.md`, the task summaries, the
+   verdict lines and the `Post-review verify:` lines in `review.md`:
 
    ```markdown
    Title: <PR title>
@@ -119,6 +137,12 @@ Precondition: every task is `done` with a `Project commit` that exists and a
    ## Why
    ## What
    ## How
+   ## Evidence
+   Before: <the failing command and its output, when one was recorded>
+   After: <the same command passing>
+   ## Merge danger
+   Door: <one-way | two-way>
+   Blast radius: <what else this can break, or none>
    ## Decision record
    <ADR path, or omit the section when ADR is ->
    ## Open minor findings
@@ -132,7 +156,11 @@ Precondition: every task is `done` with a `Project commit` that exists and a
    missing from the section, or any bullet without a matching verdict, is STOP.
 
    Describe the change itself: Why = the problem it solves, What = behavior
-   added or changed, How = the technical approach in the code. Never link to or
+   added or changed, How = the technical approach in the code. Evidence = the
+   `Verify:` command from `index.md` and the `Post-review verify:` result; use a
+   failing result a task recorded first as Before, otherwise omit Before. Door is
+   `one-way` when reverting would need a migration or data repair, else `two-way`.
+   Never link to or
    mention the tickets repo, and never mention reviews, tasks, TDD, commits per
    task or agents. Then run
    `grep -inwE 'tasks?|tdd|test-driven|reviews?|reviewer|agents?|tickets?|T[0-9]{2}|R01' pr.md`
