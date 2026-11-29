@@ -129,6 +129,9 @@ Summary, when done:
    and the `## Summary` of each task it depends on. Do not read other task files,
    do not reload the whole plan or spec unless the task text is ambiguous without them.
 4. **Implement** in the project repo.
+   - If acceptance or a bug depends on unfamiliar external library, API, or tool
+     behavior, invoke the `research` skill before guessing; save cited notes and
+     checkpoint the note path.
    - TDD when a test can express the acceptance: write the failing test, run it
      and confirm it fails for the expected reason, implement the minimum, run it
      and confirm it passes.

@@ -29,6 +29,9 @@ Do every step in order. Do not skip or merge steps.
      continue at step 2.
    - None available: ask the user for a plan path. The plan must have one
      `### Task N: <title>` heading per task.
+   - If the plan depends on unfamiliar external library, API, or tool behavior,
+     invoke the `research` skill before guessing; save cited notes in the repo or
+     feature folder and reference them from `spec.md` or plan decisions.
 2. **Review pause.** Unless the user said "straight through", stop and ask the user
    to review the plan. Continue only after they confirm. Edits they make to the plan
    file are the plan.

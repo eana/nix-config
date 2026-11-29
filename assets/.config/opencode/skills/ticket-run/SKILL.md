@@ -171,3 +171,5 @@ Precondition: every task is `done` with a `Project commit` that exists and a
 3. Show the `pr.md` content to the user, plus the project commit range
    `<merge-base>..feat/<slug>`. Do not create a PR, do not merge, do not push: the
    user decides.
+4. If agent or environment friction occurred during the run, suggest `/retro`
+   for this session (optional, user decides).

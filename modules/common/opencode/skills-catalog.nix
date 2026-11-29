@@ -8,6 +8,8 @@
     "nix-coding"
     "nix-config"
     "repo-wiki"
+    "research"
+    "retro"
     "style"
     "ticket-plan"
     "ticket-run"
