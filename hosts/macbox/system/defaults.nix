@@ -1,4 +1,9 @@
 {
+  power.sleep = {
+    display = "never";
+    computer = "never";
+  };
+
   system = {
     keyboard = {
       # For this to work you need to give the terminal/kitty/iTerm the necessary permissions in:
