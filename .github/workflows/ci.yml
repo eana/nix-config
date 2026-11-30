@@ -34,6 +34,7 @@ jobs:
       nixbox: ${{ steps.changes.outputs.nixbox }}
       macbox: ${{ steps.changes.outputs.macbox }}
       nasbox: ${{ steps.changes.outputs.nasbox }}
+      renovate: ${{ github.event.pull_request.user.login == 'renovate[bot]' }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -95,7 +96,26 @@ jobs:
       - name: Free Disk Space
         uses: jlumbroso/free-disk-space@ceedf095f4ec1a097402bc6bd80831f2e1a6fde6 # v2.0.0
       - name: Build nixbox
-        run: nix build --print-build-logs ".#nixosConfigurations.nixbox.config.system.build.toplevel"
+        id: build
+        run: |
+          out=$(nix build --print-build-logs --no-link --print-out-paths ".#nixosConfigurations.nixbox.config.system.build.toplevel")
+          echo "out=$out" >> "$GITHUB_OUTPUT"
+      - name: Closure diff
+        if: needs.changes.outputs.renovate == 'true'
+        continue-on-error: true
+        uses: ./.github/actions/closure-diff
+        with:
+          target: .#nixosConfigurations.nixbox.config.system.build.toplevel
+          new: ${{ steps.build.outputs.out }}
+          host: nixbox
+      - name: Upload diff
+        if: needs.changes.outputs.renovate == 'true'
+        continue-on-error: true
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: diff-nixbox
+          path: ${{ runner.temp }}/nixbox.md
+          if-no-files-found: ignore
 
   build-macbox:
     name: Build macbox
@@ -114,7 +134,26 @@ jobs:
           cachix-name: eana
           cachix-auth-token: ${{ secrets.CACHIX_AUTH_TOKEN }}
       - name: Build macbox
-        run: nix build --print-build-logs ".#darwinConfigurations.macbox.system"
+        id: build
+        run: |
+          out=$(nix build --print-build-logs --no-link --print-out-paths ".#darwinConfigurations.macbox.system")
+          echo "out=$out" >> "$GITHUB_OUTPUT"
+      - name: Closure diff
+        if: needs.changes.outputs.renovate == 'true'
+        continue-on-error: true
+        uses: ./.github/actions/closure-diff
+        with:
+          target: .#darwinConfigurations.macbox.system
+          new: ${{ steps.build.outputs.out }}
+          host: macbox
+      - name: Upload diff
+        if: needs.changes.outputs.renovate == 'true'
+        continue-on-error: true
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: diff-macbox
+          path: ${{ runner.temp }}/macbox.md
+          if-no-files-found: ignore
 
   build-nasbox:
     name: Build nasbox
@@ -133,7 +172,26 @@ jobs:
           cachix-name: eana
           cachix-auth-token: ${{ secrets.CACHIX_AUTH_TOKEN }}
       - name: Build nasbox
-        run: nix build --print-build-logs ".#homeConfigurations.nasbox.activationPackage"
+        id: build
+        run: |
+          out=$(nix build --print-build-logs --no-link --print-out-paths ".#homeConfigurations.nasbox.activationPackage")
+          echo "out=$out" >> "$GITHUB_OUTPUT"
+      - name: Closure diff
+        if: needs.changes.outputs.renovate == 'true'
+        continue-on-error: true
+        uses: ./.github/actions/closure-diff
+        with:
+          target: .#homeConfigurations.nasbox.activationPackage
+          new: ${{ steps.build.outputs.out }}
+          host: nasbox
+      - name: Upload diff
+        if: needs.changes.outputs.renovate == 'true'
+        continue-on-error: true
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: diff-nasbox
+          path: ${{ runner.temp }}/nasbox.md
+          if-no-files-found: ignore
 
   build-devshell-linux:
     name: Build devshell (linux)
@@ -172,3 +230,51 @@ jobs:
           cachix-auth-token: ${{ secrets.CACHIX_AUTH_TOKEN }}
       - name: Build devshell
         run: nix build --print-build-logs ".#devShells.aarch64-darwin.default"
+
+  closure-report:
+    name: Closure report
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    needs:
+      - changes
+      - build-nixbox
+      - build-macbox
+      - build-nasbox
+    if: always() && needs.changes.outputs.renovate == 'true'
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - name: Download diffs
+        continue-on-error: true
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: diff-*
+          path: diffs
+      - name: Comment on PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR: ${{ github.event.number }}
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          files=(diffs/*/*.md)
+          [ ${#files[@]} -gt 0 ] || { echo "no diffs"; exit 0; }
+          marker='<!-- closure-diff -->'
+          {
+            echo "$marker"
+            echo '## Closure diff vs master'
+            for f in "${files[@]}"; do
+              echo
+              echo "### $(basename "$f" .md)"
+              awk 'NR<=150 { print } END { if (NR>150) print "\n_truncated, see job summary_" }' "$f"
+            done
+          } > body.md
+          id=$(gh api "repos/$GH_REPO/issues/$PR/comments" \
+            --jq ".[] | select(.body | startswith(\"$marker\")) | .id" | head -1)
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/$GH_REPO/issues/comments/$id" -F body=@body.md >/dev/null
+          else
+            gh api "repos/$GH_REPO/issues/$PR/comments" -F body=@body.md >/dev/null
+          fi

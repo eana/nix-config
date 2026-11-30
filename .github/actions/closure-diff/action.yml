@@ -1,0 +1,26 @@
+name: Closure diff
+description: Diff built closure against origin/master and write report.
+inputs:
+  target:
+    description: Flake attr to build for the base ref.
+    required: true
+  new:
+    description: New store path from the build step.
+    required: true
+  host:
+    description: Report label and artifact filename stem.
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Diff against master
+      shell: bash
+      run: |
+        set -euo pipefail
+        base="$RUNNER_TEMP/closure-diff-base"
+        git fetch --depth=1 origin master
+        git worktree add --detach "$base" origin/master
+        old=$(cd "$base" && nix build --no-link --print-out-paths "${{ inputs.target }}")
+        nix shell nixpkgs#nvd -c nvd diff "$old" "${{ inputs.new }}" \
+          > "$RUNNER_TEMP/${{ inputs.host }}.md"
+        cat "$RUNNER_TEMP/${{ inputs.host }}.md" >> "$GITHUB_STEP_SUMMARY"
