@@ -1,0 +1,28 @@
+name: Closure snapshot
+description: Snapshot master's closure for a host so the diff job needs no rebuild.
+inputs:
+  target:
+    description: Flake attr to build for the base ref.
+    required: true
+  host:
+    description: Host name, used as the snapshot filename.
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Snapshot master closure
+      shell: bash
+      run: |
+        set -euo pipefail
+        base="$RUNNER_TEMP/closure-snapshot-base"
+        git fetch --depth=1 origin master
+        # Plain tree, not a worktree: the runner checkout is shallow, so Nix's
+        # git fetcher cannot walk master's history. Only the closure matters here.
+        mkdir -p "$base"
+        git archive FETCH_HEAD | tar -x -C "$base"
+        # Linux cannot realize aarch64-darwin, so substitute only there.
+        maxjobs=""
+        [ "$RUNNER_OS" = Linux ] && maxjobs="--max-jobs 0"
+        old=$(cd "$base" && nix build --no-link --print-out-paths $maxjobs "${{ inputs.target }}")
+        nix run --inputs-from "$base" nixpkgs#dix -- snapshot "$old" \
+          > "$RUNNER_TEMP/${{ inputs.host }}.json"

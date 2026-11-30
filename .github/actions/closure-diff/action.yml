@@ -1,0 +1,35 @@
+name: Closure diff
+description: Diff built closure against master and write report.
+inputs:
+  target:
+    description: Flake attr to build for the base ref when no snapshot is available.
+    required: true
+  new:
+    description: New store path from the build step.
+    required: true
+  host:
+    description: Report label and artifact filename stem.
+    required: true
+  snapshot:
+    description: Path to a snapshot JSON from the closure-snapshot job.
+    default: ""
+runs:
+  using: composite
+  steps:
+    - name: Diff against master
+      shell: bash
+      run: |
+        set -euo pipefail
+        old="${{ inputs.snapshot }}"
+        if [ -z "$old" ] || [ ! -f "$old" ]; then
+          # Fallback when the snapshot artifact is unavailable.
+          base="$RUNNER_TEMP/closure-diff-base"
+          git fetch --depth=1 origin master
+          mkdir -p "$base"
+          git archive FETCH_HEAD | tar -x -C "$base"
+          old=$(cd "$base" && nix build --no-link --print-out-paths "${{ inputs.target }}")
+        fi
+        nix run --inputs-from . nixpkgs#dix -- diff "$old" "${{ inputs.new }}" --output json \
+          | jq -r -f "${{ github.action_path }}/table.jq" \
+          > "$RUNNER_TEMP/${{ inputs.host }}.md"
+        cat "$RUNNER_TEMP/${{ inputs.host }}.md" >> "$GITHUB_STEP_SUMMARY"
