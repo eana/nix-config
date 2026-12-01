@@ -37,4 +37,5 @@ in
   "secrets/home-gateway-mac.age".publicKeys = allUsers ++ allSystems;
   "secrets/ssh-hosts.age".publicKeys = allUsers ++ allSystems;
   "secrets/atuin.age".publicKeys = allUsers ++ allSystems;
+  "secrets/ghe.age".publicKeys = allUsers ++ allSystems;
 }

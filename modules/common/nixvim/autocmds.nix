@@ -6,7 +6,6 @@ _:
       # keep-sorted start
       auto_create_dir = { };
       checktime = { };
-      copilot_chat = { };
       fix_comment_indent = { };
       git = { };
       highlight_trailing_whitespaces = { };
@@ -47,37 +46,6 @@ _:
             if vim.o.buftype ~= "nofile" then
               vim.cmd("checktime")
             end
-          end
-        '';
-      }
-
-      # Attach Copilot to copilot-chat buffer
-      {
-        event = [ "FileType" ];
-        pattern = [ "copilot-*" ];
-        group = "copilot_chat";
-        callback.__raw = ''
-          function(event)
-            vim.defer_fn(function()
-              local buf = event.buf
-              if vim.bo[buf].filetype == "copilot-chat" then
-                vim.cmd("Copilot! attach")
-              end
-            end, 100)
-          end
-        '';
-      }
-
-      # Configure Copilot chat buffer behavior
-      {
-        event = [ "BufEnter" ];
-        pattern = [ "copilot-*" ];
-        group = "copilot_chat";
-        callback.__raw = ''
-          function()
-            vim.opt_local.conceallevel = 0
-            vim.wo.spell = false
-            vim.opt_local.spell = false
           end
         '';
       }
@@ -265,9 +233,8 @@ _:
           function(event)
             local buf = event.buf
             local client = vim.lsp.get_client_by_id(event.data.client_id)
-            local ft = vim.bo[buf].filetype
 
-            if ft == "copilot-chat" or (client and client.name == "copilot") then
+            if client and client.name == "copilot" then
               return
             end
 

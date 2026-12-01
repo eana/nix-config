@@ -102,7 +102,8 @@ The binary-cache system module no longer lives here: it moved to
 - `nixvim/default.nix` imports `autocmds.nix`, `colorscheme.nix`, `interface.nix`,
   `keymaps.nix` and `./plugins`; under `cfg.enable` it configures `programs.nixvim` (options,
   globals, highlights, clipboard, LSP/lint/format packages).
-- `nixvim/interface.nix` - `enable`, `wrapColumn` (80), `softWrapEnabled` (false).
+- `nixvim/interface.nix` - `enable`, `wrapColumn` (80), `softWrapEnabled` (false),
+  `copilotAuthProviderUrlFile` (null; per-host path to the decrypted GHE URL).
 - `plugins/default.nix` imports 15 plugin files (blink-cmp, bufferline, conform-nvim,
   copilot, d2, gitsigns, lint, lsp, lualine, mini, render-markdown, snacks-nvim,
   themery-nvim, treesitter, which-key) and enables indent-blankline, trim, web-devicons,
@@ -111,10 +112,12 @@ The binary-cache system module no longer lives here: it moved to
 - `conform-nvim.nix` no longer configures topiary/nushell formatting (`topiary-nushell.nix`
   and the `topiary` extra package were removed); `d2.nix` and `treesitter.nix` use
   `plugins/d2-grammar-src.nix` (tree-sitter-d2 pinned at revision `7bba282`).
-- `copilot.nix` - copilot-lua with telemetry off and suggestions/panel disabled, copilot-chat,
-  a `CopilotToggle` command and a `CopilotGitMessage` command whose prompt reads
-  `.conform.yml`/`.conform.yaml` when present, enforces lowercase imperative subjects up to
-  60 chars, the allowed scopes and ASCII-only output.
+- `copilot.nix` - copilot-lua with telemetry off and suggestions/panel disabled,
+  a `CopilotToggle` command and a `CopilotGitMessage` command (`<leader>cg`) that sends the
+  staged diff to copilot-language-server (`conversation/create`) and inserts the reply at the
+  top of the commit buffer. Its prompt enforces lowercase imperative subjects up to 60 chars,
+  the allowed scopes and ASCII-only output. When `copilotAuthProviderUrlFile` is set,
+  copilot.lua signs in to that GHE.com host.
 - `keymaps.nix` - alt+d deletes the word forward (`"_dw` in normal mode, `<C-o>de` in
   insert); `<M-BS>` deletes the word back, matching kitty's opt+backspace (`ESC DEL`).
 - TODO in `treesitter.nix`: hmts.nvim nil-node crash (upstream issue #24).

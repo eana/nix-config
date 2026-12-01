@@ -767,46 +767,7 @@ _:
         };
       }
 
-      # ==================== Copilot Chat ====================
-      {
-        mode = "n";
-        key = "<leader>cc";
-        action = "<cmd>CopilotChatToggle<CR>";
-        options = {
-          desc = "Copilot Chat Window";
-          silent = true;
-        };
-      }
-      {
-        key = "<leader>cs";
-        mode = "n";
-        action = "<CMD>CopilotChatStop<CR>";
-        options.desc = "Stop current Copilot output";
-      }
-      {
-        key = "<leader>cr";
-        mode = "v";
-        action = "<CMD>CopilotChatReview<CR>";
-        options.desc = "Review the selected code";
-      }
-      {
-        key = "<leader>ce";
-        mode = "v";
-        action = "<CMD>CopilotChatExplain<CR>";
-        options.desc = "Give an explanation for the selected code";
-      }
-      {
-        key = "<leader>cD";
-        mode = "v";
-        action = "<CMD>CopilotChatDocs<CR>";
-        options.desc = "Add documentation for the selection";
-      }
-      {
-        key = "<leader>cp";
-        mode = "v";
-        action = "<CMD>CopilotChatTests<CR>";
-        options.desc = "Add tests for my code";
-      }
+      # ==================== Copilot ====================
       {
         mode = "n";
         key = "<leader>cg";

@@ -1,5 +1,9 @@
-_:
+{ config, lib, ... }:
 
+let
+  gheUrlFile = config.module.nixvim.copilotAuthProviderUrlFile;
+  ghe = gheUrlFile != null;
+in
 {
   programs.nixvim = {
     plugins.copilot-lua = {
@@ -15,25 +19,26 @@ _:
         filetypes = {
           "*" = true;
         };
+      }
+      // lib.optionalAttrs ghe {
+        # agenix cannot be decrypted at eval time, so read the decrypted URL at plugin setup.
+        auth_provider_url.__raw = "_M.gheUrl";
       };
     };
 
-    plugins.copilot-chat = {
-      enable = true;
-      settings = {
-        model = "auto";
-        mappings = {
-          close = {
-            insert = "<C-c>";
-            normal = "q";
-          };
-          complete = {
-            insert = "<Tab>";
-          };
-        };
-        window.layout = "vertical";
-      };
-    };
+    extraConfigLuaPre = lib.optionalString ghe ''
+      -- copilot.lua (via LSP) needs the GHE URL, so read it once here.
+      do
+        local path = ${builtins.toJSON gheUrlFile}
+        local ok, lines = pcall(vim.fn.readfile, path)
+        local url = ok and vim.trim(lines[1] or "") or ""
+        if url:match("^https://[^/]+/$") then
+          _M.gheUrl = url
+        else
+          vim.notify("copilot: GHE auth provider URL missing or invalid in " .. path, vim.log.levels.WARN)
+        end
+      end
+    '';
 
     extraConfigLua = ''
       vim.api.nvim_create_user_command("CopilotToggle", function()
@@ -47,9 +52,68 @@ _:
         copilot_enabled = not copilot_enabled
       end, {})
 
+      -- Uses copilot-language-server's internal conversation/create request (no public API),
+      -- so auth (incl. GHE) is whatever copilot.lua already set up. Reply streams via $/progress.
+      local function copilotGitMessage(prompt)
+        local client = vim.lsp.get_clients({ name = "copilot" })[1]
+        if not client then
+          return vim.notify("copilot: LSP client not running", vim.log.levels.ERROR)
+        end
+        local diff = vim.system({ "git", "diff", "--cached" }, { text = true }):wait().stdout or ""
+        if diff == "" then
+          return vim.notify("copilot: no staged changes", vim.log.levels.WARN)
+        end
+
+        local buf = vim.api.nvim_get_current_buf()
+        local token = "commit-msg-" .. vim.uv.hrtime()
+        local chunks = {}
+        local prev = client.handlers["$/progress"] or vim.lsp.handlers["$/progress"]
+        local function restore()
+          client.handlers["$/progress"] = prev
+        end
+
+        client.handlers["$/progress"] = function(err, res, ctx, cfg)
+          if not res or res.token ~= token then
+            return prev and prev(err, res, ctx, cfg)
+          end
+          local v = res.value or {}
+          if v.kind == "report" then
+            -- Ask mode streams deltas in editAgentRounds[].reply; older servers used reply.
+            table.insert(chunks, v.reply or "")
+            for _, round in ipairs(v.editAgentRounds or {}) do
+              table.insert(chunks, round.reply or "")
+            end
+          elseif v.kind == "end" then
+            restore()
+            if v.error then
+              return vim.notify("copilot: " .. vim.inspect(v.error), vim.log.levels.ERROR)
+            end
+            local msg = vim.trim(table.concat(chunks)):gsub("^```%w*\n", ""):gsub("\n```$", "")
+            vim.schedule(function()
+              vim.api.nvim_buf_set_lines(buf, 0, 0, false, vim.split(msg, "\n"))
+            end)
+          end
+        end
+
+        vim.notify("copilot: generating commit message...")
+        client:request("conversation/create", {
+          workDoneToken = token,
+          chatMode = "Ask",
+          modelInfo = { id = "claude-haiku-5.5" },
+          turns = { { request = prompt .. "\n\nStaged diff:\n```diff\n" .. diff .. "\n```" } },
+        }, function(err)
+          if err then
+            restore()
+            vim.notify("copilot: " .. (err.message or vim.inspect(err)), vim.log.levels.ERROR)
+          end
+        end, buf)
+      end
+
       vim.api.nvim_create_user_command("CopilotGitMessage", function()
-        vim.cmd("normal! GVgg")
         local prompt = [[
+      Write a git commit message for the staged diff below. Output only the commit message:
+      no code fences, no explanation, no preamble.
+
       ## Conform file
 
       At the start of any commit workflow, check for `.conform.yml` or `.conform.yaml` in the repo root. If found, read it and extract the allowed types and scopes defined there - those replace the hardcoded defaults below. Obey whatever the conform file specifies; it is the source of truth for this repo.
@@ -106,7 +170,7 @@ _:
       - Omit the body entirely if it adds no useful detail beyond the subject
       ]]
 
-        vim.cmd.CopilotChat(prompt)
+        copilotGitMessage(prompt)
       end, {})
     '';
   };

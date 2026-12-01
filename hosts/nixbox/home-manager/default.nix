@@ -12,6 +12,7 @@
         sshSecretsPath = config.age.secrets.ssh-hosts.path;
         atuinSecretsPath = config.age.secrets.atuin.path;
       };
+      module.nixvim.copilotAuthProviderUrlFile = config.age.secrets.ghe.path;
       imports = [
         ../../../home/users/jonas/linux.nix
       ]

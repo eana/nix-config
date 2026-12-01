@@ -148,13 +148,16 @@ and `system.stateVersion = 6`.
 
 ## Secrets (agenix)
 
-`hosts/shared/secrets.nix` declares `home-ssid`, `home-gateway-mac`, `ssh-hosts` and `atuin`,
+`hosts/shared/secrets.nix` declares `home-ssid`, `home-gateway-mac`, `ssh-hosts`, `atuin` and `ghe`,
 each `file = ../../secrets/<name>.age`, `mode = "0400"`, owned by `module.variables.userName`,
 group `staff` on Darwin and `users` on Linux.
 
 - Only nixbox and macbox import it.
 - Home Manager gets `config.age.secrets.ssh-hosts.path` and `config.age.secrets.atuin.path`
-  as `_module.args.sshSecretsPath` / `atuinSecretsPath`.
+  as `_module.args.sshSecretsPath` / `atuinSecretsPath`, and passes
+  `config.age.secrets.ghe.path` to `module.nixvim.copilotAuthProviderUrlFile`.
+- `ghe` holds one line, `https://<host>/`, the GitHub Enterprise auth provider URL for
+  copilot.lua.
 - System scripts read `/run/agenix/home-ssid` (nixbox) and
   `/var/run/agenix/{home-gateway-mac,home-ssid}` (macbox).
 - Because the declaration is shared, nixbox also decrypts `home-gateway-mac`, but nothing on
