@@ -37,6 +37,13 @@ let
     hash = "sha256-Gr9LatjawHHK9uKpoclWoiDHZ0NTpP3/4Pmeatl8p/Q=";
   };
 
+  mattpocockSkillsSrc = pkgs.fetchFromGitHub {
+    owner = "mattpocock";
+    repo = "skills";
+    rev = "fe3b143d813e0d9f0b22531e4e4c5f239745d643";
+    hash = "sha256-iN7Ynrt9tr+unpt0f1/hgc09jt/Ob0TnVFA+NRUkIKY=";
+  };
+
   localSkills = builtins.listToAttrs (
     map (name: {
       inherit name;
@@ -59,6 +66,13 @@ let
     }) catalog.superpowers
   );
 
+  mattpocockSkills = builtins.listToAttrs (
+    map (path: {
+      name = baseNameOf path;
+      value = "${mattpocockSkillsSrc}/skills/${path}";
+    }) catalog.mattpocock
+  );
+
   socialSkills = builtins.listToAttrs (
     map (name: {
       inherit name;
@@ -66,9 +80,11 @@ let
     }) catalog.social
   );
 
-  fullCatalog = localSkills // anthropicSkills // superpowersSkills // socialSkills;
+  fullCatalog =
+    localSkills // anthropicSkills // mattpocockSkills // superpowersSkills // socialSkills;
 
   groupMembers = {
+    mattpocock = builtins.attrNames mattpocockSkills;
     superpowers = builtins.attrNames superpowersSkills;
     social = builtins.attrNames socialSkills;
     anthropic = builtins.attrNames anthropicSkills;

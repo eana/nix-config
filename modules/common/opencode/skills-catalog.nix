@@ -8,7 +8,6 @@
     "nix-coding"
     "nix-config"
     "repo-wiki"
-    "research"
     "retro"
     "style"
     "ticket-plan"
@@ -18,6 +17,12 @@
 
   anthropic = [
     "skill-creator"
+  ];
+
+  # "<category>/<name>" under skills/ upstream; the skill name is the last part.
+  mattpocock = [
+    "engineering/research"
+    "productivity/handoff"
   ];
 
   superpowers = [

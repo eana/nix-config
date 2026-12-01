@@ -13,8 +13,12 @@ let
 
   catalog = import ./skills-catalog.nix;
   catalogKeys =
-    catalog.local ++ (map (name: "superpowers-${name}") catalog.superpowers) ++ catalog.social;
+    catalog.local
+    ++ (map baseNameOf catalog.mattpocock)
+    ++ (map (name: "superpowers-${name}") catalog.superpowers)
+    ++ catalog.social;
   groupAliases = [
+    "mattpocock"
     "superpowers"
     "social"
   ];
@@ -88,11 +92,14 @@ in
     skills = {
       enabled = mkOption {
         type = types.listOf (types.enum (catalogKeys ++ groupAliases));
-        default = catalog.local ++ [ "superpowers" ];
+        default = catalog.local ++ [
+          "mattpocock"
+          "superpowers"
+        ];
         description = ''
           Skills to enable, by flat skill name (e.g. "nix-check",
-          "superpowers-brainstorming", "social-post") or group alias
-          ("superpowers", "social") which expands to every skill in that
+          "superpowers-brainstorming", "handoff") or group alias
+          ("mattpocock", "superpowers", "social") which expands to every skill in that
           group. Unknown names error at eval time.
         '';
       };
