@@ -7,8 +7,8 @@ let
     src = pkgs.fetchFromGitHub {
       owner = "terrastruct";
       repo = "d2-vim";
-      rev = "99674b7486a47f094ae93efd9a0541156889c1cb";
-      hash = "sha256-xOkWjNuVTdF9g8uviz8/XAGue1IXbdnXxay5fEXZe6g=";
+      rev = "a11827c6100d9d2f7419877433e0d49a1f27ba6d";
+      hash = "sha256-m+7Agah+jz1FqhJLW3f93BtOTBOG+1Vv0cxN+KZaCZU=";
     };
   };
 
