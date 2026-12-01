@@ -1,6 +1,11 @@
 { self, inputs, ... }:
 {
-  imports = [ inputs.dev-flake.flakeModule ];
+  imports = [
+    inputs.dev-flake.flakeModule
+    inputs.first-ci-kit.flakeModules.default
+    inputs.first-ci-kit.flakeModules.git-hooks
+    ./ci.nix
+  ];
 
   # Dev configuration
   dev.name = "devbox";

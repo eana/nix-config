@@ -10,6 +10,15 @@
       check-json.enable = true;
       check-xml.enable = true;
       conform.enable = true;
+      first-ci-kit-gen-github-actions = {
+        enable = true;
+        files = "^(dev/ci\\.nix|dev/flake\\.lock)$";
+      };
+      # Lets CI fetch the pre-commit profile without evaluating the flake.
+      first-ci-kit-profile-registry = {
+        enable = true;
+        files = "^(flake\\.(nix|lock)|dev/.*)$";
+      };
       end-of-file-fixer = {
         enable = true;
         excludes = [ "\\.age$" ];

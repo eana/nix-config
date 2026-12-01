@@ -1,0 +1,39 @@
+concurrency:
+  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+jobs:
+  build-nasbox:
+    name: Build nasbox
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: ./.github/actions/nix-setup
+        with:
+          authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
+      - run: nix build --print-build-logs .#homeConfigurations.nasbox.activationPackage
+name: nasbox
+"on":
+  pull_request:
+    branches:
+      - master
+    paths:
+      - flake.lock
+      - flake.nix
+      - home/users/root/common.nix
+      - home/users/root/ds920p.nix
+      - home/users/shared.nix
+      - hosts/nasbox/**
+      - modules/common/**
+      - modules/linux/**
+  push:
+    branches:
+      - master
+    paths:
+      - flake.lock
+      - flake.nix
+      - home/users/root/common.nix
+      - home/users/root/ds920p.nix
+      - home/users/shared.nix
+      - hosts/nasbox/**
+      - modules/common/**
+      - modules/linux/**
