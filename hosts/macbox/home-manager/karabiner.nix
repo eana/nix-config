@@ -1,4 +1,4 @@
-_:
+{ lib, pkgs, ... }:
 
 let
   # PC-style text editing bindings, applied globally by Karabiner-Elements (brew cask).
@@ -86,9 +86,7 @@ let
       (mkBinding "right_control" [ ] "right_option" [ ])
     ])
   ];
-in
-{
-  home.file.".config/karabiner/karabiner.json".text = builtins.toJSON {
+  config = builtins.toJSON {
     profiles = [
       {
         complex_modifications = {
@@ -101,4 +99,19 @@ in
       }
     ];
   };
+  configFile = pkgs.writeText "karabiner.json" config;
+in
+{
+  # HACK: Karabiner-Elements rewrites karabiner.json at runtime and refuses to
+  # start against the read-only nix store symlink home.file would normally
+  # create ("karabiner.json cannot be saved safely"). Copy a writable file
+  # instead, overwritten on every switch like any other home-manager file.
+  # TODO: drop this if Karabiner-Elements adds support for a read-only config.
+  home.activation.installKarabinerConfig = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    target="$HOME/.config/karabiner/karabiner.json"
+    run ${pkgs.coreutils}/bin/mkdir -p "$HOME/.config/karabiner"
+    run ${pkgs.coreutils}/bin/rm -f "$target"
+    run ${pkgs.coreutils}/bin/cp "${configFile}" "$target"
+    run ${pkgs.coreutils}/bin/chmod u+w "$target"
+  '';
 }
