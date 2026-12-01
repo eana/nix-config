@@ -1,6 +1,11 @@
 { self, inputs, ... }:
 {
-  imports = [ inputs.dev-flake.flakeModule ];
+  imports = [
+    inputs.dev-flake.flakeModule
+    inputs.first-ci-kit.flakeModules.default
+    inputs.first-ci-kit.flakeModules.git-hooks
+    ./ci.nix
+  ];
 
   # Dev configuration
   dev.name = "devbox";
@@ -40,6 +45,9 @@
         pre-commit = config.pre-commit.settings.package;
         pre-commit-install = pkgs.writeShellScriptBin "pre-commit-install" ''
           #!${pkgs.runtimeShell}
+          # prek install only installs the git hooks; it never writes the
+          # config symlink, so do that first (same as the devshell startup).
+          ln -sf ${config.pre-commit.settings.configFile} .pre-commit-config.yaml
           ${pkgs.prek}/bin/prek install -f --hook-type pre-commit --hook-type pre-push --hook-type commit-msg
         '';
         inherit version-check repo-wiki;

@@ -47,6 +47,27 @@
         "type": "github"
       }
     },
+    "first-ci-kit": {
+      "inputs": {
+        "flake-parts": [
+          "dev-flake",
+          "flake-parts"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796132890,
+        "narHash": "sha256-fwHeRKyuPhVpW64y3gMjpQDaZqNgVenY/RlCl0fxdCE=",
+        "owner": "terlar",
+        "repo": "first-ci-kit",
+        "rev": "e7d1416d7444b155a2aacd6f146ef10c834e4200",
+        "type": "github"
+      },
+      "original": {
+        "owner": "terlar",
+        "repo": "first-ci-kit",
+        "type": "github"
+      }
+    },
     "flake-compat": {
       "flake": false,
       "locked": {
@@ -120,7 +141,8 @@
     },
     "root": {
       "inputs": {
-        "dev-flake": "dev-flake"
+        "dev-flake": "dev-flake",
+        "first-ci-kit": "first-ci-kit"
       }
     },
     "treefmt": {
