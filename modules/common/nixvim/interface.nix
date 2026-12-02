@@ -2,6 +2,16 @@
 {
   options.module.nixvim = {
     enable = lib.mkEnableOption "nixvim";
+    copilotAuthProviderUrl = lib.mkOption {
+      type = lib.types.nullOr (lib.types.strMatching "https://[^/]+/");
+      default = null;
+      description = ''
+        GitHub Enterprise auth provider URL, for example `https://<host>/`. Takes
+        precedence over `copilotAuthProviderUrlFile`. Stored in the Nix store.
+        When both are null, copilot.lua uses public GitHub.
+      '';
+    };
+
     copilotAuthProviderUrlFile = lib.mkOption {
       type = lib.types.nullOr lib.types.str;
       default = null;

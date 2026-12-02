@@ -1,8 +1,9 @@
 { config, lib, ... }:
 
 let
+  manualUrl = config.module.nixvim.copilotAuthProviderUrl;
   gheUrlFile = config.module.nixvim.copilotAuthProviderUrlFile;
-  ghe = gheUrlFile != null;
+  ghe = manualUrl == null && gheUrlFile != null;
 in
 {
   programs.nixvim = {
@@ -19,6 +20,9 @@ in
         filetypes = {
           "*" = true;
         };
+      }
+      // lib.optionalAttrs (manualUrl != null) {
+        auth_provider_url = manualUrl;
       }
       // lib.optionalAttrs ghe {
         # agenix cannot be decrypted at eval time, so read the decrypted URL at plugin setup.
