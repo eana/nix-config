@@ -40,8 +40,8 @@ let
   mattpocockSkillsSrc = pkgs.fetchFromGitHub {
     owner = "mattpocock";
     repo = "skills";
-    rev = "5da0a4333732cf4228a9a8cdb3559d0032ae96ef";
-    hash = "sha256-ckS6RQyMfVf9kmvl7fazrifmYG54ZuY1+BO6nR4KKY4=";
+    rev = "3e16bfae7f8810fc16e49adce5e7fe0773c79762";
+    hash = "sha256-daiUHObdufJkNMlB8NIAgWi2yRfehfxbUdFAYJo5Ivo=";
   };
 
   localSkills = builtins.listToAttrs (
