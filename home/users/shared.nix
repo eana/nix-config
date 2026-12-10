@@ -33,6 +33,10 @@
 
       # System Information
       fastfetch # System information tool
+
+      # Security & Encryption
+      age # Simple, modern and secure encryption tool
+      sops # Secrets management tool
     ];
 
     sessionVariables = {

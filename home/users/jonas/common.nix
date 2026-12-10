@@ -38,9 +38,6 @@
     # Diagramming Tools
     d2 # Modern diagram scripting language
 
-    # Security & Encryption
-    age # Simple, modern and secure encryption tool
-
     # Messaging apps
     telegram-desktop # Telegram client
   ];
