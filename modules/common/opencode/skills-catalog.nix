@@ -41,21 +41,4 @@
     "writing-plans"
     "writing-skills"
   ];
-
-  social = [
-    "idk"
-    "social-context"
-    "social-voice"
-    "social-post"
-    "social-thread"
-    "social-carousel"
-    "social-hook"
-    "social-crosspost"
-    "social-repurpose"
-    "social-reply"
-    "social-ad"
-    "social-calendar"
-    "social-audit"
-    "social-check"
-  ];
 }

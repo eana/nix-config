@@ -15,12 +15,10 @@ let
   catalogKeys =
     catalog.local
     ++ (map baseNameOf catalog.mattpocock)
-    ++ (map (name: "superpowers-${name}") catalog.superpowers)
-    ++ catalog.social;
+    ++ (map (name: "superpowers-${name}") catalog.superpowers);
   groupAliases = [
     "mattpocock"
     "superpowers"
-    "social"
   ];
 in
 {
@@ -99,41 +97,8 @@ in
         description = ''
           Skills to enable, by flat skill name (e.g. "nix-check",
           "superpowers-brainstorming", "handoff") or group alias
-          ("mattpocock", "superpowers", "social") which expands to every skill in that
+          ("mattpocock", "superpowers") which expands to every skill in that
           group. Unknown names error at eval time.
-        '';
-      };
-    };
-
-    copilotAutoModel = {
-      autos = mkOption {
-        type = types.listOf (types.attrsOf types.anything);
-        default = [
-          {
-            name = "Auto Planning";
-            preferredModels = [
-              "claude-opus-5.5"
-              "claude-sonnet-5"
-            ];
-          }
-          {
-            name = "Auto Building";
-            preferredModels = [
-              "gpt-5.4"
-              "gpt-5.4-mini"
-            ];
-          }
-        ];
-        description = "Autos passed to opencode-github-copilot-auto-model plugin. Set to [] to disable all autos and use the plugin's default Auto picker.";
-      };
-      enable = mkOption {
-        type = types.bool;
-        default = false;
-        description = ''
-          Enable opencode-github-copilot-auto-model plugin. Disabled by default
-          because the plugin exports only the OpenCode v1 API and does not work
-          with OpenCode v2. See github.com/m0wer/opencode-github-copilot-auto-model/issues/10.
-          Re-enable once upstream ships v2 support.
         '';
       };
     };

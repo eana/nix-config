@@ -99,7 +99,7 @@
 
       # To get the full list of skills:
       # nix eval --json --file modules/common/opencode/skills-catalog.nix | jaq .
-      skills.enabled = [ "social" ];
+      skills.enabled = [ ];
       package = pkgs.opencode;
     };
 

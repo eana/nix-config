@@ -23,13 +23,6 @@ let
     hash = "sha256-uAzQlxQtuWLyT1XQqm/NOSzkT5TXpQgWLH+tUWMiXSM=";
   };
 
-  socialSkillsSrc = pkgs.fetchFromGitHub {
-    owner = "inklate";
-    repo = "social-skills";
-    rev = "v0.1.0";
-    hash = "sha256-ba6eKvREZ1a5WPKiXpWUUKD1cpAz7h0OF0hpIyTYXdY=";
-  };
-
   anthropicSkillsSrc = pkgs.fetchFromGitHub {
     owner = "anthropics";
     repo = "skills";
@@ -73,20 +66,11 @@ let
     }) catalog.mattpocock
   );
 
-  socialSkills = builtins.listToAttrs (
-    map (name: {
-      inherit name;
-      value = "${socialSkillsSrc}/skills/${name}";
-    }) catalog.social
-  );
-
-  fullCatalog =
-    localSkills // anthropicSkills // mattpocockSkills // superpowersSkills // socialSkills;
+  fullCatalog = localSkills // anthropicSkills // mattpocockSkills // superpowersSkills;
 
   groupMembers = {
     mattpocock = builtins.attrNames mattpocockSkills;
     superpowers = builtins.attrNames superpowersSkills;
-    social = builtins.attrNames socialSkills;
     anthropic = builtins.attrNames anthropicSkills;
   };
 

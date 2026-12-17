@@ -105,8 +105,8 @@ in
 
   config = mkIf cfg.enable {
     # Opt-out baseline: local, mattpocock and superpowers skills are on unless a host
-    # explicitly removes them (via mkForce). Linkedin and social skills stay
-    # opt-in (see playwright.enable and skills.enabled = [ "social" ... ]).
+    # explicitly removes them (via mkForce). Linkedin stays opt-in
+    # (see playwright.enable).
     module.opencode.skills.enabled = catalog.local ++ [
       "mattpocock"
       "superpowers"
