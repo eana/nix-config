@@ -12,14 +12,14 @@
 # TODO: replace with pkgs.context-mode once it tracks current upstream releases.
 stdenv.mkDerivation (finalAttrs: {
   pname = "context-mode";
-  version = "2.2.20";
+  version = "2.2.21";
 
   __structuredAttrs = true;
   strictDeps = true;
 
   src = fetchurl {
     url = "https://registry.npmjs.org/context-mode/-/context-mode-${finalAttrs.version}.tgz";
-    hash = "sha256-J7/RB1yBDtXGsQWGvITw7SHx9A4/U65lV1UOnlpzINM=";
+    hash = "sha256-KX0xX4cNL8L37m35/WQ+lhg1lByh3hrwj7rvXkOk6qk=";
   };
 
   sourceRoot = "package";
