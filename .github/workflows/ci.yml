@@ -20,6 +20,9 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Set up Nix
         uses: ./.github/actions/setup-nix
+        with:
+          cachix-name: eana
+          cachix-auth-token: ${{ secrets.CACHIX_AUTH_TOKEN }}
       - name: Run hooks
         run: nix develop --command bash -c "prek run --all-files"
       - name: Check version pins
