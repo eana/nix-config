@@ -15,6 +15,8 @@
     # keep-sorted end
   ];
 
+  age.identityPaths = [ "/etc/age/keys.txt" ];
+
   system = {
     primaryUser = "jonas";
     configurationRevision = inputs.self.rev or inputs.self.dirtyRev or null;

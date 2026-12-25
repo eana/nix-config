@@ -49,7 +49,7 @@ in
     ${pkgs.coreutils}/bin/printf "192.168.0.145 atuin.eana.win\n" >> /etc/hosts
 
     ${pkgs.age}/bin/age --decrypt \
-      -i "${config.home.homeDirectory}/.ssh/id_ed25519" \
+      -i "/etc/age/keys.txt" \
       -o "$CRED_FILE" \
       ${atuinEncryptedCredentialsFile}
     chmod 0400 "$CRED_FILE"
