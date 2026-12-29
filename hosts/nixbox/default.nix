@@ -23,6 +23,8 @@
     ../../modules/linux/libvirt/default.nix
   ];
 
+  age.identityPaths = [ "/etc/age/keys.txt" ];
+
   hardware.nvidiaPrime.enable = true;
 
   console.keyMap = "us";
