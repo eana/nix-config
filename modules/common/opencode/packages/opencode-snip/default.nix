@@ -6,10 +6,10 @@
 
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "opencode-snip";
-  version = "3.0.2";
+  version = "3.0.3";
   src = fetchurl {
     url = "https://registry.npmjs.org/${finalAttrs.pname}/-/${finalAttrs.pname}-${finalAttrs.version}.tgz";
-    hash = "sha256-lceC9RRGwzu8+SwkdKghzRXzuchOXU+K9RJ3g0CYZW8=";
+    hash = "sha256-qyHLBPJyKnkqSSRXj2shre+Rr6H0fFFf+JOwcQMhuu0=";
   };
   dontBuild = true;
   installPhase = ''
