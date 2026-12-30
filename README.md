@@ -63,37 +63,45 @@ sudo darwin-rebuild switch --flake .#macbox
 
 #### Secrets (agenix) after a macOS reinstall
 
-A macOS reinstall generates new SSH host keys. `agenix` uses `/etc/ssh/ssh_host_ed25519_key` to decrypt secrets at activation, so the secrets must be re-keyed before running `darwin-rebuild switch` or decryption will silently fail and `/run/agenix/` will be empty at runtime.
+Secrets are encrypted with post-quantum age recipients (`age1pq1...`) listed in
+`secrets.nix`. Every listed recipient can decrypt and rekey all secrets. Private
+age identities live outside this repository at `/etc/age/keys.txt` (root-owned,
+mode `0600`). SSH host keys remain for `sshd` authentication only.
+
+A macOS reinstall removes the local age identity, so generate a new one and
+rekey secrets before running `darwin-rebuild switch`.
 
 Steps:
 
-1. Generate the ssh key on the new host:
+1. Generate a new post-quantum age identity on the new host:
 
    ```shell
-   # On the newly created macOS host, generate the ssh key
-   ssh-keygen -t ed25519 -b 4096
+   sudo install -d -m 700 -o root -g wheel /etc/age
+   sudo "$(command -v age-keygen)" -pq -o /etc/age/keys.txt
+   sudo chown root:wheel /etc/age/keys.txt
+   sudo chmod 600 /etc/age/keys.txt
    ```
 
-1. Retrieve the new host public key:
+1. Retrieve the new public recipient:
 
    ```shell
-   # Retrieve the ssh user key
-   ssh-keygen -y -f ~/.ssh/id_ed25519
-   # Retrieve the ssh host key
-   ssh-keygen -y -f /etc/ssh/ssh_host_ed25519_key
+   sudo "$(command -v age-keygen)" -y /etc/age/keys.txt
    ```
 
-1. Update the `macbox` entries in `secrets.nix` with the output above.
+1. Replace the old `macbox` recipient in `secrets.nix` with the new public key.
 
-1. On a host that can re-encrypt all secrets for the new key:
+1. On another host with an existing working identity, rekey all secrets:
 
    ```shell
-   find-src github.com/eana/nix-config
-   nix run .#agenix -- -r -i ~/.ssh/id_ed25519
+   git pull --rebase
+   sudo nix run .#agenix -- -r -i /etc/age/keys.txt
    ```
 
-1. Commit the updated `secrets.nix` and re-encrypted `.age` files, then run
+1. Commit `secrets.nix` and the re-encrypted `secrets/*.age` files, then run
    `sudo darwin-rebuild switch --flake .#macbox`.
+
+If two hosts rekey concurrently and `.age` files conflict, rerun the rekey
+instead of merging ciphertext.
 
 **If secrets are still missing after a successful switch**, it is a launchd registration timing issue - the `activate-agenix` daemon was not reloaded on the first boot. Fix it without a full rebuild:
 
@@ -242,3 +250,26 @@ installing 'nix-2.34.6'
 building '/nix/store/vls8vljgw13b9q7cmzw4z68zra9dsy9k-user-environment.drv'...
 upgrade to version 2.34.6 done
 ```
+
+#### Secrets on the NAS
+
+nasbox runs Home Manager only, so it has no system agenix module and no
+`/run/agenix.d`. `home/users/root/ds920p.nix` decrypts `secrets/atuin.age`
+during Home Manager activation using `/etc/age/keys.txt` (root-owned, mode
+`0600`).
+
+To rekey from nasbox:
+
+```shell
+sudo nix run .#agenix -- -r -i /etc/age/keys.txt
+```
+
+To verify Atuin credentials without reading them:
+
+```shell
+stat -c '%a %U:%G %n' /root/.local/share/atuin/atuin-credentials
+```
+
+DSM resets `/etc` on reboot. Keep an offline backup of the nasbox age identity
+and restore it at boot, or move it to a persistent volume and update the path
+in `ds920p.nix`.
