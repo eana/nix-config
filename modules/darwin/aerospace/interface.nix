@@ -39,7 +39,7 @@ let
       "exec-and-forget /usr/sbin/screencapture -i -c && ${pkgs.pngpaste}/bin/pngpaste - | ${pkgs.tesseract}/bin/tesseract stdin stdout | /usr/bin/pbcopy";
 
     # Focus. Arrow keys need cmd+alt: Karabiner remaps Home/End to plain
-    # cmd+left/right globally (hosts/macbox/home-manager/karabiner.nix), so
+    # cmd+left/right globally (modules/darwin/karabiner), so
     # cmd+arrows would be swallowed and break Home/End in apps. cmd+alt+arrows
     # conflicts with nothing (Karabiner: plain cmd; kitty: opt or cmd).
     "${cfg.modifier}-alt-left" = "focus left";

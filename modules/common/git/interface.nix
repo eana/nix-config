@@ -18,7 +18,7 @@ in
     identity = lib.mkOption {
       type = lib.types.nullOr lib.types.str;
       default = null;
-      description = "Name of the identity to use as the global active identity (null = use defaults).";
+      description = "Name of the identity to use as the global active identity (null = no global user or signing).";
     };
 
     identities = lib.mkOption {
@@ -30,17 +30,17 @@ in
             name = mkOption {
               type = types.nullOr types.str;
               default = null;
-              description = "Git user.name override. Falls back to the module default when null.";
+              description = "Git user.name. Required for the selected global identity; optional for path-specific overrides.";
             };
             email = mkOption {
               type = types.nullOr types.str;
               default = null;
-              description = "Git user.email override. Falls back to the module default when null.";
+              description = "Git user.email. Required for the selected global identity; optional for path-specific overrides.";
             };
             key = mkOption {
               type = types.nullOr types.str;
               default = null;
-              description = "GPG signing key override. Falls back to the module default when null.";
+              description = "GPG signing key. Signing is enabled only when set.";
             };
             pathPatterns = mkOption {
               type = types.listOf types.str;
@@ -52,7 +52,7 @@ in
               default = null;
               description = ''
                 Path to the SSH private key used for git operations in repos matching
-                this identity. When null, defaults to ~/.ssh/id_ed25519.
+                this identity. When null, no core.sshCommand is configured.
                 The key file is not managed by this module - only the path is referenced.
               '';
             };

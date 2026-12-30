@@ -796,7 +796,7 @@ _:
 
       # ==================== PC-style editing ====================
       # RCtrl+arrows reach nvim as <M-b>/<M-f> via kitty (\x1bb/\x1bf in
-      # home/users/jonas/common.nix). Unbound, nvim splits the ESC prefix and runs
+      # home/profiles/workstation.nix). Unbound, nvim splits the ESC prefix and runs
       # the plain-letter command ('f' = find) instead of a word motion; explicit
       # binds stop that fallback. Alt+d -> <M-d> deletes the word forward;
       # RCtrl+Backspace -> <M-BS> (kitty opt+backspace, ESC DEL) deletes it back.

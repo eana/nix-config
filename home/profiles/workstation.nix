@@ -5,7 +5,7 @@
   ...
 }:
 {
-  imports = [ ../shared.nix ];
+  imports = [ ./base.nix ];
 
   # Install packages for user.
   # Search for packages here: https://search.nixos.org/packages
@@ -70,7 +70,7 @@
         "shift+enter" = "send_text all \\x1b[13;2u";
         "ctrl+enter" = "send_text all \\x1b[13;5u";
         # PC-style editing keys. Karabiner-Elements (brew cask, rules in
-        # hosts/macbox/home-manager/karabiner.nix) remaps RCtrl+arrows, Home/End,
+        # modules/darwin/karabiner) remaps RCtrl+arrows, Home/End,
         # RCtrl+Backspace to opt/cmd combos globally; kitty receives those as
         # opt/cmd modifiers, so remap to sequences the shell binds.
         "opt+left" = "send_text all \\x1bb";
@@ -129,10 +129,10 @@
   };
 
   # Ollama split:
-  #   home/users/jonas/linux.nix (nixbox) -> CLI only, point at a remote server:
+  #   home/profiles/linux.nix (nixbox) -> CLI only, point at a remote server:
   #     home.packages = [ pkgs.ollama ];
   #     home.sessionVariables.OLLAMA_HOST = "macbox.local:11434";
-  #   home/users/jonas/darwin.nix (macbox) -> local server plus Apple Silicon tuning:
+  #   home/profiles/darwin.nix (macbox) -> local server plus Apple Silicon tuning:
   #     services.ollama = {
   #       enable = true;
   #       environmentVariables = {

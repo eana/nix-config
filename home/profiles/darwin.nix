@@ -4,15 +4,7 @@
 }:
 
 {
-  imports = [ ./common.nix ];
-
-  module = {
-    aerospace = {
-      enable = true;
-      modifier = "cmd";
-    };
-    mpv.enable = true;
-  };
+  module.mpv.enable = true;
 
   services.ollama = {
     enable = true;

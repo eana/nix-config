@@ -8,11 +8,9 @@ let
     name = "Yaru-prussiangreen";
   };
 
-  aws-export-profile = pkgs.callPackage ../../../packages/aws-export-profile { };
+  aws-export-profile = pkgs.callPackage ../../packages/aws-export-profile { };
 in
 {
-  imports = [ ./common.nix ];
-
   systemd.user = {
     startServices = "sd-switch";
 
