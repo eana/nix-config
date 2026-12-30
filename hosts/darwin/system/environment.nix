@@ -28,7 +28,9 @@
       # /Applications/Nix Apps stayed empty for every home.packages GUI app.
       # TODO: drop this hand-rolled scan once nix-darwin or home-manager ships an
       # equivalent alias farm for home-manager app bundles.
-      hm_apps="${config.users.users.jonas.home}/Applications/Home Manager Apps"
+      hm_apps="${
+        config.users.users.${config.module.variables.userName}.home
+      }/Applications/Home Manager Apps"
       for app in "$hm_apps"/*.app; do
           [ -e "$app" ] || continue
           echo "copying $app" >&2

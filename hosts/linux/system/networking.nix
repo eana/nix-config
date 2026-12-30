@@ -12,7 +12,6 @@ in
 {
   networking = {
     firewall.enable = false;
-    hostName = "nixbox";
     enableIPv6 = false;
     networkmanager = {
       enable = true;

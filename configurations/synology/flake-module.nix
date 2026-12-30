@@ -6,7 +6,7 @@
       config.allowUnfree = true;
     };
     modules = [
-      ../../hosts/nasbox/default.nix
+      ../../hosts/synology/default.nix
       { nixpkgs.config.allowUnfree = true; }
     ];
 

@@ -14,8 +14,7 @@
       description = "DNS servers for non-home networks (Cloudflare + Quad9)";
     };
     userName = lib.mkOption {
-      type = lib.types.str;
-      default = "jonas";
+      type = lib.types.nonEmptyStr;
       description = "Primary user name";
     };
     timeZone = lib.mkOption {

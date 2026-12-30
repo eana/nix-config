@@ -1,16 +1,20 @@
+{ config, pkgs, ... }:
 {
   imports = [
     # keep-sorted start
     ../shared/default.nix
+    ../shared/home-manager/interface.nix
+    ../shared/home-manager/user.nix
     ../shared/system/linux.nix
+    ./account.nix
     ./disko.nix
-    ./gdm.nix
     ./hardware-configuration.nix
     ./home-manager/default.nix
     ./nix/default.nix
     ./system/audio.nix
     ./system/boot.nix
     ./system/environment.nix
+    ./system/gdm.nix
     ./system/hardware.nix
     ./system/networking.nix
     ./system/nvidia.nix
@@ -25,6 +29,12 @@
 
   age.identityPaths = [ "/etc/age/keys.txt" ];
 
+  users.users.${config.module.variables.userName}.extraGroups = [
+    "video"
+    "ydotool"
+  ];
+  users.defaultUserShell = pkgs.zsh;
+
   hardware.nvidiaPrime.enable = true;
 
   console.keyMap = "us";
@@ -35,7 +45,7 @@
 
   module.libvirt = {
     enable = true;
-    user = "jonas";
+    user = config.module.variables.userName;
     gui.enable = true;
     platformCpu = "intel";
   };

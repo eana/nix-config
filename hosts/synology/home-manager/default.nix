@@ -1,10 +1,12 @@
 { inputs, ... }:
 let
   eanaLib = import ../../../lib.nix { lib = inputs.nixpkgs.lib; };
+  person = import ../../../home/users/root.nix;
 in
 {
   imports = [
-    ../../../home/users/root/ds920p.nix
+    ../../../home/profiles/base.nix
+    person.home
   ]
   ++ import ../../shared/home-manager/base.nix {
     inherit inputs;
@@ -12,6 +14,6 @@ in
     modulesDir = ../../../modules/common;
   };
 
-  home.username = "root";
+  home.username = person.username;
   home.homeDirectory = "/root";
 }
