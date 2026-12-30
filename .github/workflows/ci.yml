@@ -35,7 +35,7 @@ jobs:
     outputs:
       dev: ${{ steps.changes.outputs.dev }}
       nixbox: ${{ steps.changes.outputs.nixbox }}
-      macbox: ${{ steps.changes.outputs.macbox }}
+      darwin: ${{ steps.changes.outputs.darwin }}
       nasbox: ${{ steps.changes.outputs.nasbox }}
     steps:
       - name: Checkout
@@ -52,29 +52,31 @@ jobs:
             nixbox:
               - flake.nix
               - flake.lock
-              - 'home/users/jonas/common.nix'
-              - 'home/users/jonas/linux.nix'
-              - 'home/users/shared.nix'
-              - 'hosts/nixbox/**'
+              - 'configurations/linux/**'
+              - 'home/profiles/**'
+              - 'home/users/jonas.nix'
+              - 'hosts/linux/**'
               - 'hosts/shared/**'
               - 'modules/common/**'
               - 'modules/linux/**'
             nasbox:
               - flake.nix
               - flake.lock
-              - 'home/users/root/common.nix'
-              - 'home/users/root/ds920p.nix'
-              - 'home/users/shared.nix'
-              - 'hosts/nasbox/**'
+              - 'configurations/synology/**'
+              - 'home/profiles/base.nix'
+              - 'home/users/root.nix'
+              - 'hosts/shared/home-manager/**'
+              - 'hosts/synology/**'
               - 'modules/common/**'
               - 'modules/linux/**'
-            macbox:
+            darwin:
               - flake.nix
               - flake.lock
-              - 'home/users/jonas/common.nix'
-              - 'home/users/jonas/darwin.nix'
-              - 'home/users/shared.nix'
-              - 'hosts/macbox/**'
+              - 'configurations/darwin/**'
+              - 'home/profiles/**'
+              - 'home/users/jonas.nix'
+              - 'home/users/monika.nix'
+              - 'hosts/darwin/**'
               - 'hosts/shared/**'
               - 'modules/common/**'
               - 'modules/darwin/**'
@@ -100,14 +102,18 @@ jobs:
       - name: Build nixbox
         run: nix build --print-build-logs ".#nixosConfigurations.nixbox.config.system.build.toplevel"
 
-  build-macbox:
-    name: Build macbox
+  build-darwin:
+    name: Build ${{ matrix.host }}
     runs-on: macos-latest
     timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        host: [macbox, catbox]
     needs:
       - hooks
       - changes
-    if: github.event_name == 'workflow_dispatch' || (needs.hooks.result == 'success' && needs.changes.outputs.macbox == 'true')
+    if: github.event_name == 'workflow_dispatch' || (needs.hooks.result == 'success' && needs.changes.outputs.darwin == 'true')
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -116,8 +122,8 @@ jobs:
         with:
           cachix-name: eana
           cachix-auth-token: ${{ secrets.CACHIX_AUTH_TOKEN }}
-      - name: Build macbox
-        run: nix build --print-build-logs ".#darwinConfigurations.macbox.system"
+      - name: Build ${{ matrix.host }}
+        run: nix build --print-build-logs ".#darwinConfigurations.${{ matrix.host }}.system"
 
   build-nasbox:
     name: Build nasbox
