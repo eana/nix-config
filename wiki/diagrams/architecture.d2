@@ -9,28 +9,27 @@ flake: "flake.nix (flake-parts)" {
 dev: "dev partition\n(dev/flake.nix: dev-flake,\ndev/flake-module.nix)\ndevshell, treefmt, hooks (prek),\nconform, version-check, d2-render,\nhost + devshell packages"
 
 configurations: "configurations/" {
-  cfg_nixbox: "nixbox\nnixosSystem"
-  cfg_macbox: "macbox\ndarwinSystem"
-  cfg_nasbox: "nasbox\nhomeManagerConfiguration"
+  cfg_linux: "linux (mkLinux)\nnixbox: nixosSystem"
+  cfg_darwin: "darwin (mkDarwin)\nmacbox, catbox: darwinSystem"
+  cfg_synology: "synology\nnasbox: homeManagerConfiguration"
 }
 
 hosts: "hosts/" {
-  hosts_shared: "shared/\nhome-manager, nix, secrets,\nenvironment, packages, variables\n(+ system/linux, system/darwin)"
-  host_nixbox: "nixbox/\nsystem/*, disko, gdm,\nhardware-configuration, nix, home-manager"
-  host_macbox: "macbox/\nsystem/* (homebrew, dns-switcher, ...),\nnix, home-manager"
-  host_nasbox: "nasbox/\nnix, home-manager"
+  hosts_shared: "shared/\nhome-manager (base, interface, user),\nnix, secrets, environment,\npackages, variables\n(+ system/linux, system/darwin)"
+  host_linux: "linux/\nsystem/* (incl. gdm), disko, account,\nhardware-configuration, nix, home-manager"
+  host_darwin: "darwin/\nsystem/* (homebrew, dns-switcher, ...),\naccount, nix, home-manager"
+  host_synology: "synology/\nnix, home-manager"
 }
 
-home: "home/users/" {
-  user_jonas: "jonas/\nlinux.nix | darwin.nix -> common.nix"
-  user_root: "root/\nds920p.nix -> common.nix"
-  user_shared: "shared.nix"
+home: "home/" {
+  profiles: "profiles/\nworkstation -> base\nlinux | darwin"
+  users: "users/\njonas | monika | root"
 }
 
 modules: "modules/" {
   mod_common: "common/"
   mod_linux: "linux/"
-  mod_darwin: "darwin/aerospace"
+  mod_darwin: "darwin/\naerospace, karabiner"
 }
 
 assets: "assets/\ndotfiles + opencode skills"
@@ -51,28 +50,28 @@ flake -> dev: "partitions.dev"
 flake -> configurations: "imports"
 flake.lib -> modules.mod_common: "flake.homeModules"
 dev -> outputs: "defines"
-configurations.cfg_nixbox -> hosts.host_nixbox
-configurations.cfg_macbox -> hosts.host_macbox
-configurations.cfg_nasbox -> hosts.host_nasbox
-hosts.host_nixbox -> hosts.hosts_shared: "imports"
-hosts.host_macbox -> hosts.hosts_shared: "imports"
-hosts.host_nixbox -> home.user_jonas
-hosts.host_macbox -> home.user_jonas
-hosts.host_nasbox -> home.user_root
-home.user_jonas -> home.user_shared
-home.user_root -> home.user_shared
-hosts.host_nixbox -> modules.mod_common: "HM"
-hosts.host_nixbox -> modules.mod_linux: "HM (minus libvirt)\n+ libvirt at system level"
-hosts.host_macbox -> modules.mod_common: "HM"
-hosts.host_macbox -> modules.mod_darwin: "HM (manual)"
-hosts.host_nasbox -> modules.mod_common: "HM"
+configurations.cfg_linux -> hosts.host_linux
+configurations.cfg_darwin -> hosts.host_darwin
+configurations.cfg_synology -> hosts.host_synology
+configurations.cfg_linux -> home.users: "person"
+configurations.cfg_darwin -> home.users: "person"
+hosts.host_linux -> hosts.hosts_shared: "imports"
+hosts.host_darwin -> hosts.hosts_shared: "imports"
+hosts.host_synology -> hosts.hosts_shared: "home-manager/base.nix"
+hosts.host_linux -> home.profiles
+hosts.host_darwin -> home.profiles
+hosts.host_synology -> home.profiles: "base"
+hosts.host_synology -> home.users: "root.nix"
+hosts.hosts_shared -> modules.mod_common: "HM"
+hosts.host_linux -> modules.mod_linux: "HM (minus libvirt)\n+ libvirt at system level"
+hosts.host_darwin -> modules.mod_darwin: "HM (modulesFromDir)"
 home -> modules: "sets module.* options" {
   style.stroke-dash: 3
 }
 modules.mod_common -> assets: "relative paths"
 modules.mod_linux -> assets: "relative paths"
 secrets -> hosts.hosts_shared: "agenix"
-secrets -> home.user_root: "age --decrypt\n(activation)"
+secrets -> home.users: "age --decrypt\n(root, activation)"
 nixcache -> hosts.hosts_shared: "via modules/shared/nix-cache.nix"
-nixcache -> hosts.host_nasbox: "via modules/shared/nix-cache.nix"
-pkgs -> home.user_jonas: "callPackage (linux.nix)"
+nixcache -> hosts.host_synology: "via modules/shared/nix-cache.nix"
+pkgs -> home.profiles: "callPackage (linux.nix)"

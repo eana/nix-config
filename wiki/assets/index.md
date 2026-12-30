@@ -1,6 +1,6 @@
 ---
-generated_commit: c39e3fd0935a3cd6a18a27364a25be89dffec603
-generated_at: 2026-11-27T09:16:33Z
+generated_commit: ca24f930e69939ede2d68ba4f36d0ae546ca9036
+generated_at: 2026-12-30T14:41:00Z
 source_paths:
   - assets
 ---
@@ -31,7 +31,7 @@ assets/.local/share/backgrounds/ -> ~/.local/share/backgrounds/
 
 The sway default background is `hannah-grace-dSqWwzrLJaQ-unsplash.jpg`, set in
 `modules/linux/sway/interface.nix` (`defaultBackground`) and again in
-`home/users/jonas/linux.nix`. The other images are not referenced by name.
+`home/profiles/linux.nix`. The other images are not referenced by name.
 
 Commit 4133f0f normalized non-ASCII characters to ASCII. Exceptions: `.p10k.zsh` keeps
 its nerdfont/powerline glyphs, and the `.jpg` wallpapers are binaries.
@@ -49,12 +49,13 @@ its nerdfont/powerline glyphs, and the `.jpg` wallpapers are binaries.
 | nix-coding | Nix style and module patterns |
 | nix-config | this repo's structure and conventions |
 | repo-wiki | generating a repository wiki with D2 diagrams |
+| retro | session retrospective (user-invoked only, `disable-model-invocation`) |
 | style | documentation style |
-| ticket-plan | splitting a plan into tasks in the tickets repo |
-| ticket-run | running remaining tasks of a feature, one subagent per task |
+| ticket-plan | splitting a plan into vertical-slice tasks in the tickets repo; writes `spec.md` from a template, can invoke `research` |
+| ticket-run | running remaining tasks of a feature, one subagent per task, then two sequential reviewer subagents |
 | ticket-task | implementing one task (with `references/workflow.md` and `references/diagrams/ticket-workflow.d2` + `.svg`) |
 
-- Twelve skills are the `local` group of `modules/common/opencode/skills-catalog.nix`.
+- Thirteen skills are the `local` group of `modules/common/opencode/skills-catalog.nix`.
   `skills.nix` maps each local name to `assets/.config/opencode/skills/<name>`, except
   `ticket-task`: that directory is copied by a `runCommand` that substitutes the default
   tickets repo `eana/agent-tickets` with `module.opencode.ticket.ticketsRepo` in

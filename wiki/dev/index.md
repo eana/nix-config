@@ -1,6 +1,6 @@
 ---
-generated_commit: c39e3fd0935a3cd6a18a27364a25be89dffec603
-generated_at: 2026-11-27T09:16:33Z
+generated_commit: ca24f930e69939ede2d68ba4f36d0ae546ca9036
+generated_at: 2026-12-30T14:41:00Z
 source_paths:
   - dev
 ---
@@ -129,7 +129,7 @@ Loads the flake with `builtins.getFlake (toString ../.)` and returns it extended
 ## dev/nix.conf
 
 `experimental-features = nix-command flakes`. Also used as `extraOptions` by
-`hosts/shared/nix` and `hosts/nasbox/nix`.
+`hosts/shared/nix` and `hosts/synology/nix`.
 
 ## Related pages
 

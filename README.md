@@ -1,5 +1,12 @@
 # nix-config
 
+## Hosts
+
+- `macbox` - Jonas, macOS
+- `catbox` - Monika, macOS
+- `nixbox` - Jonas, Linux
+- `nasbox` - Synology root, Home Manager only
+
 ## Things to do
 
 - [x] Handle ~/.ssh/config
@@ -14,8 +21,8 @@
 ```shell
 sudo nix --experimental-features "nix-command flakes" run nixpkgs#git clone https://github.com/eana/nix-config
 cd ./nix-config
-sudo nix --experimental-features "nix-command flakes" run github:nix-community/disko -- --mode disko hosts/nixbox/disko.nix
-sudo nixos-generate-config --no-filesystems --root /mnt --dir hosts/nixbox
+sudo nix --experimental-features "nix-command flakes" run github:nix-community/disko -- --mode disko hosts/linux/disko.nix
+sudo nixos-generate-config --no-filesystems --root /mnt --dir hosts/linux
 sudo nixos-install --flake .#nixbox
 ```
 
@@ -57,8 +64,8 @@ Use `nix-darwin`:
 
 ```shell
 cd ~/repos/github.com/eana/nix-config
-mkdir -vp "/Users/jonas/Applications/Home Manager Apps/"
-sudo darwin-rebuild switch --flake .#macbox
+mkdir -vp "$HOME/Applications/Home Manager Apps/"
+sudo darwin-rebuild switch --flake .#macbox  # or .#catbox
 ```
 
 #### Secrets (agenix) after a macOS reinstall
@@ -88,7 +95,8 @@ Steps:
    sudo "$(command -v age-keygen)" -y /etc/age/keys.txt
    ```
 
-1. Replace the old `macbox` recipient in `secrets.nix` with the new public key.
+1. Replace the old recipient for the reinstalled Mac in `secrets.nix` with the
+   new public key.
 
 1. On another host with an existing working identity, rekey all secrets:
 
@@ -98,7 +106,7 @@ Steps:
    ```
 
 1. Commit `secrets.nix` and the re-encrypted `secrets/*.age` files, then run
-   `sudo darwin-rebuild switch --flake .#macbox`.
+   `sudo darwin-rebuild switch --flake .#<host>` using `.#macbox` or `.#catbox`.
 
 If two hosts rekey concurrently and `.age` files conflict, rerun the rekey
 instead of merging ciphertext.
@@ -254,7 +262,7 @@ upgrade to version 2.34.6 done
 #### Secrets on the NAS
 
 nasbox runs Home Manager only, so it has no system agenix module and no
-`/run/agenix.d`. `home/users/root/ds920p.nix` decrypts `secrets/atuin.age`
+`/run/agenix.d`. `home/users/root.nix` decrypts `secrets/atuin.age`
 during Home Manager activation using `/etc/age/keys.txt` (root-owned, mode
 `0600`).
 
