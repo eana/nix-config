@@ -13,7 +13,7 @@ also have `package.nix`, and `openra` has `desktop.nix`.
 
 ## How they are imported
 
-`hosts/nixbox/home-manager/default.nix` imports nine of them into Home Manager:
+`hosts/linux/home-manager/default.nix` imports nine of them into Home Manager:
 
 ```nix
 ++ import ../../shared/home-manager/base.nix {
@@ -26,10 +26,10 @@ also have `package.nix`, and `openra` has `desktop.nix`.
 );
 ```
 
-`libvirt` is a NixOS system module. `hosts/nixbox/default.nix` imports it directly and sets
+`libvirt` is a NixOS system module. `hosts/linux/default.nix` imports it directly and sets
 `module.libvirt`. No other host imports anything from `modules/linux`.
 
-All nine Home Manager modules are enabled in `home/users/jonas/linux.nix`.
+All nine Home Manager modules are enabled in `home/profiles/linux.nix`.
 
 ## Desktop (Wayland)
 

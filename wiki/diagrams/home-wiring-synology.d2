@@ -1,0 +1,14 @@
+direction: down
+
+cfg: "configurations/synology\nhomeConfigurations.nasbox"
+
+hm: "hosts/synology/home-manager\n(no extraModules list)"
+
+base: "home/profiles/base.nix"
+root: "home/users/root.nix"
+common: "modules/common\n(via shared/home-manager/base.nix)"
+
+cfg -> hm: "imports via hosts/synology"
+hm -> base: "imports"
+hm -> root: "imports person.home"
+hm -> common: "imports"

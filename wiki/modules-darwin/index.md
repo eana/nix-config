@@ -1,21 +1,23 @@
 ---
-generated_commit: c39e3fd0935a3cd6a18a27364a25be89dffec603
-generated_at: 2026-11-27T09:16:33Z
+generated_commit: ca24f930e69939ede2d68ba4f36d0ae546ca9036
+generated_at: 2026-12-30T14:41:00Z
 source_paths:
   - modules/darwin
 ---
 
 # modules/darwin
 
-Darwin Home Manager modules. The directory contains one module, `aerospace`, plus an empty
-`.gitkeep`. Nothing here is auto-imported: `hosts/macbox/home-manager/default.nix` imports
-`../../../modules/darwin/aerospace` by path. `home/users/jonas/darwin.nix` enables it with
-`modifier = "cmd"`.
+Darwin Home Manager modules: `aerospace` and `karabiner`. `hosts/darwin/default.nix` adds
+`builtins.attrValues (lib.eana.modulesFromDir ../../modules/darwin)` to
+`module.home.extraModules`, so every module here is imported automatically.
+`home/users/jonas.nix` (`darwin.module`) enables aerospace with `modifier = "cmd"` and
+`karabiner.enable = true`. `hosts/darwin/system/homebrew.nix` installs the `aerospace` and
+`karabiner-elements` casks when the matching module is enabled.
 
 ## aerospace
 
 Generates `~/.aerospace.toml` for the AeroSpace tiling window manager. The application
-itself is installed as a Homebrew cask in `hosts/macbox/system/homebrew.nix`.
+itself is installed as a Homebrew cask in `hosts/darwin/system/homebrew.nix`.
 
 ### Options (`interface.nix`)
 
@@ -39,7 +41,7 @@ Default keybindings (`<mod>` = `modifier`):
   OCRs it, and `/usr/bin/pbcopy` stores the text. Uses the clipboard because
   `screencapture -` is a file name, not stdout.
 - `<mod>-alt-<arrow>` focus, `<mod>-shift-<arrow>` move (plain `<mod>-<arrow>` is left alone
-  because Karabiner maps Home/End to cmd+arrows).
+  because Karabiner maps Home/End to cmd+arrows, see [karabiner](#karabiner)).
 - `<mod>-1..7` workspace, `<mod>-shift-1..7` move window to workspace,
   `<mod>-ctrl-left/right` previous/next workspace with wrap-around.
 - `<mod>-shift-space` toggle floating/tiling.
@@ -62,8 +64,30 @@ shadow macOS shortcuts (cmd-q, cmd-tab, cmd-c/v, cmd-f, cmd-r).
   width/height, enter/esc return to main.
 - `recursiveUpdate baseSettings cfg.settings`, written with `pkgs.formats.toml`.
 
+## karabiner
+
+Moved here from `hosts/macbox/home-manager/karabiner.nix`. One option (`interface.nix`):
+`enable` (`mkEnableOption`). `default.nix` builds a `karabiner.json` with one selected
+profile (`virtual_hid_keyboard.keyboard_type_v2 = "ansi"`) and three
+`complex_modifications` rules, applied top-down (first match wins):
+
+1. AltGr chords (`right_option` mandatory): `c`, `v`, `r`, `t`, `d`, `page_up`, `page_down`
+   -> same key with `control`; `a` -> `command`+`a`.
+1. Windows-style Home and End: `right_option`/`left_option`+Home/End and `control`+Home/End
+   -> `command`+Up/Down (start/end of document); bare Home/End -> `command`+Left/Right
+   (start/end of line). The `right_option` variants are listed explicitly because rule 3
+   rewrites the modifier.
+1. Swap Right Option and Right Control, so bare RCtrl acts as Option and RCtrl+arrow /
+   Backspace give native word operations.
+
+`mkBinding` and `mkRule` build the manipulators. HACK: Karabiner-Elements rewrites
+`karabiner.json` at runtime and refuses a read-only store symlink, so instead of `home.file`
+the activation script `installKarabinerConfig` (after `writeBoundary`) copies the file to
+`~/.config/karabiner/karabiner.json` and makes it writable on every switch. TODO: drop once
+Karabiner-Elements supports a read-only config.
+
 ## Related pages
 
-- [hosts](../hosts/index.md) - macbox import, Homebrew cask, Karabiner config.
-- [home](../home/index.md) - `jonas/darwin.nix` enables the module.
+- [hosts](../hosts/index.md) - darwin import, Homebrew casks.
+- [home](../home/index.md) - `users/jonas.nix` enables the modules.
 - [modules/common](../modules-common/index.md) - the kitty module used for the terminal binding.

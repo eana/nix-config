@@ -1,29 +1,15 @@
-direction: right
+direction: down
 
-host: "hosts/<host>/home-manager/default.nix" {
-  args: "nixbox, macbox only:\n_module.args.sshSecretsPath,\natuinSecretsPath"
+cfg: "1. configurations/<platform>\n(mkLinux / mkDarwin)\nperson = home/users/<person>.nix\nadds person.home, person.<platform>"
+
+host: "2. hosts/<platform>\nadds home/profiles/workstation.nix\n(imports base.nix) + <platform>.nix\nadds modules/common, modules/<platform>"
+
+list: "module.home.extraModules\n(list)" {
+  shape: queue
 }
 
-entry: "user entry file\njonas/linux.nix | jonas/darwin.nix\n| root/ds920p.nix"
+user: "3. hosts/shared/home-manager/user.nix\nhome-manager.users.<userName>\nimports = list\n+ sshSecretsPath, atuinSecretsPath"
 
-common: "home/users/<user>/common.nix"
-
-shared: "home/users/shared.nix"
-
-mods: "imported modules\nmodules/common (all hosts)\nmodules/linux (nixbox, minus libvirt)\nmodules/darwin/aerospace (macbox)\nhosts/macbox/home-manager/\n{file-associations,karabiner,nightlight}.nix\n+ nixvim HM module" {
-  shape: package
-}
-
-host -> entry: "imports"
-entry -> common: "imports"
-common -> shared: "imports"
-host -> mods: "imports"
-entry -> mods: "sets module.*" {
-  style.stroke-dash: 3
-}
-common -> mods: "sets module.*" {
-  style.stroke-dash: 3
-}
-shared -> mods: "sets module.*" {
-  style.stroke-dash: 3
-}
+cfg -> list: "1. person modules"
+host -> list: "2. profiles + module dirs"
+list -> user: "3. imported"

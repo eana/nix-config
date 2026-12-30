@@ -1,6 +1,6 @@
 ---
-generated_commit: c39e3fd0935a3cd6a18a27364a25be89dffec603
-generated_at: 2026-11-27T09:16:33Z
+generated_commit: ca24f930e69939ede2d68ba4f36d0ae546ca9036
+generated_at: 2026-12-30T14:41:00Z
 source_paths:
   - modules/common
 ---
@@ -14,14 +14,16 @@ directories with a `default.nix`). `modulesFromDir` camel-cases the directory na
 exports are `gpgAgent` and `sshClient` while the options stay `module.gpg-agent` and
 `module.ssh-client`.
 
-Host wiring: `hosts/nixbox/home-manager/default.nix` and
-`hosts/macbox/home-manager/default.nix` import
-`builtins.attrValues (modulesFromDir ../../../modules/common)` next to their platform module
-dirs; `hosts/nasbox/home-manager/default.nix` imports only `modules/common`.
+Host wiring: all three hosts go through `hosts/shared/home-manager/base.nix`, which returns
+`inputs.nixvim.homeModules.nixvim` plus `builtins.attrValues (modulesFromDir modulesDir)`.
+`hosts/linux/home-manager/default.nix` and `hosts/synology/home-manager/default.nix` call it
+with `modulesDir = ../../../modules/common`; `hosts/darwin/default.nix` calls it from
+`module.home.extraModules` next to `modulesFromDir ../../modules/darwin`. Linux adds
+`modules/linux` (minus `libvirt`); synology imports only `modules/common`.
 The binary-cache system module no longer lives here: it moved to
 `modules/shared/nix-cache.nix`, which reads its substituters and keys from top-level
 `nix/cache.nix`. It is imported from
-`hosts/shared/nix/default.nix` (nixbox, macbox) and `hosts/nasbox/nix/default.nix`.
+`hosts/shared/nix/default.nix` (linux, darwin) and `hosts/synology/nix/default.nix`.
 
 ## Module pattern
 
@@ -40,7 +42,7 @@ The binary-cache system module no longer lives here: it moved to
 - `zsh/` - `programs.zsh` with oh-my-zsh, 10000-line shared history, autosuggestion, syntax
   highlighting, an AWS `ax` helper, a paste-slowness fix and fzf's built-in history
   widget via `programs.fzf` with zsh integration (ctrl+r, multiline-safe; replaces the
-  `zsh-fzf-history-search` plugin). `p10kConfigFile` defaults to `assets/.p10k.zsh`; when non-null it is installed as
+  `zsh-fzf-history-search` plugin; fzf default options include `--tmux 80%,80%`). `p10kConfigFile` defaults to `assets/.p10k.zsh`; when non-null it is installed as
   `~/.p10k.zsh` and sourced from init content. Keybindings include ctrl+arrows, Home/End
   variants, `\e^?` (backward-kill-word) and `\ed` (kill-word, i.e. alt+d deletes forward).
 - `tmux/` - `programs.tmux` plus a platform clipboard (`pbcopy` on Darwin,
@@ -53,10 +55,15 @@ The binary-cache system module no longer lives here: it moved to
 
 ### Git, SSH, GPG, history
 
-- `git/` - identity plus an `identities` submodule (name, email, key, `pathPatterns`,
-  `sshKey`); renders `.gitconfig-<id>` files included with `gitdir:`; adds `sops` and `meld`;
-  default identity is `Jonas Eana <jonas@eana.ro>` with key `C01D2E8FCFCB6358`; `ghq`,
-  `glab` and `gh` sections each have their own enable option (all default true).
+- `git/` - `identity` (`nullOr str`, default null = no global user or signing) plus an
+  `identities` submodule (`name`, `email`, `key`, `sshKey` all `nullOr str` default null;
+  `pathPatterns` list). The module holds no personal data: `home/users/jonas.nix` defines the
+  `personal` identity and selects it. Assertions require the selected identity to exist with
+  non-empty name and email, and every set field to be non-empty. Each identity with any field
+  set renders `.gitconfig-<id>` (`[user]` name/email/signingkey, `[core] sshCommand = ssh -i <sshKey> -o IdentitiesOnly=yes`), included per `gitdir:` pattern. Signing (`openpgp`,
+  `signByDefault`) is enabled only when the chosen identity has a `key`. Adds `sops` and
+  `meld`, aliases, rerere, `sopsdiffer`, meld difftool; `ghq`, `glab` and `gh` each have their
+  own enable option (all default true).
 - `gpg-agent/` - `defaultGpgSettings` (all `mkDefault`: cache TTL 86400, `pinentry-tty`)
   merged with `cfg.settings`, plus `home.packages = [ cfg.package ]` (gnupg).
 - `ssh-client/` - builds `programs.ssh.settings` from `hosts`/`globalOptions` and a
@@ -85,7 +92,7 @@ The binary-cache system module no longer lives here: it moved to
   `assets/.config/mpv/mpv-darwin.conf` on darwin, `assets/.config/mpv/mpv.conf` elsewhere),
   installs the mpvDLNA script (`chachmu/mpvDLNA` v3.4.1) and generates
   `script-settings/mpvDLNA.conf` (`dlnaTimeout` default 5, optional server names/addresses).
-  Enabled on nixbox (`linux.nix`) and macbox (`darwin.nix`).
+  Enabled on linux (`home/profiles/linux.nix`) and darwin (`home/profiles/darwin.nix`).
 
 ### custom and colors
 
@@ -94,7 +101,7 @@ The binary-cache system module no longer lives here: it moved to
   `gruvbox | tokyo-night`, default `gruvbox`).
 - Readers of `config.custom`: kitty (`fonts`), `nixvim/colorscheme.nix` (`theme`),
   `opencode/default.nix` (`theme` for `cli.json`), and in `modules/linux` waybar (`theme`)
-  and foot (`fonts`). `home/users/jonas/common.nix` sets `custom.theme = "gruvbox"`.
+  and foot (`fonts`). `home/profiles/workstation.nix` sets `custom.theme = "gruvbox"`.
 - `colors/tokyo-night.nix` - plain color data (`hex`, `withHash`), not a module.
 
 ### nixvim
@@ -103,7 +110,10 @@ The binary-cache system module no longer lives here: it moved to
   `keymaps.nix` and `./plugins`; under `cfg.enable` it configures `programs.nixvim` (options,
   globals, highlights, clipboard, LSP/lint/format packages).
 - `nixvim/interface.nix` - `enable`, `wrapColumn` (80), `softWrapEnabled` (false),
-  `copilotAuthProviderUrlFile` (null; per-host path to the decrypted GHE URL).
+  `copilotAuthProviderUrl` (null; `strMatching "https://[^/]+/"`, stored in the Nix store,
+  takes precedence) and `copilotAuthProviderUrlFile` (null; path to the decrypted GHE.com URL,
+  set to `config.age.secrets.ghe.path` in `hosts/shared/home-manager/user.nix`). When both
+  are null copilot.lua uses public GitHub.
 - `plugins/default.nix` imports 15 plugin files (blink-cmp, bufferline, conform-nvim,
   copilot, d2, gitsigns, lint, lsp, lualine, mini, render-markdown, snacks-nvim,
   themery-nvim, treesitter, which-key) and enables indent-blankline, trim, web-devicons,
@@ -111,13 +121,17 @@ The binary-cache system module no longer lives here: it moved to
   an extra plugin.
 - `conform-nvim.nix` no longer configures topiary/nushell formatting (`topiary-nushell.nix`
   and the `topiary` extra package were removed); `d2.nix` and `treesitter.nix` use
-  `plugins/d2-grammar-src.nix` (tree-sitter-d2 pinned at revision `7bba282`).
+  `plugins/d2-grammar-src.nix` (tree-sitter-d2 pinned at revision `6268cff`; d2-vim at `a780dac`).
 - `copilot.nix` - copilot-lua with telemetry off and suggestions/panel disabled,
-  a `CopilotToggle` command and a `CopilotGitMessage` command (`<leader>cg`) that sends the
-  staged diff to copilot-language-server (`conversation/create`) and inserts the reply at the
-  top of the commit buffer. Its prompt enforces lowercase imperative subjects up to 60 chars,
-  the allowed scopes and ASCII-only output. When `copilotAuthProviderUrlFile` is set,
-  copilot.lua signs in to that GHE.com host.
+  a `CopilotToggle` command and a `CopilotGitMessage` command (`<leader>cg`) that sends
+  `git diff --cached` to copilot-language-server's internal `conversation/create` request
+  (`chatMode = "Ask"`, model `claude-haiku-5.5`), collects the streamed `$/progress` reply and
+  inserts it at the top of the commit buffer. Its prompt enforces lowercase imperative
+  subjects up to 60 chars, the allowed scopes (or those in `.conform.yml`) and ASCII-only
+  output. copilot-chat was removed, along with its `<leader>cc/cs/cr/ce/cD/cp` keymaps and
+  `copilot_chat` autocmds. `auth_provider_url` comes from `copilotAuthProviderUrl` directly,
+  or, when only the file option is set, from `_M.gheUrl`, read and validated at startup in
+  `extraConfigLuaPre` (warns if missing or invalid).
 - `keymaps.nix` - alt+d deletes the word forward (`"_dw` in normal mode, `<C-o>de` in
   insert); `<M-BS>` deletes the word back, matching kitty's opt+backspace (`ESC DEL`).
 - TODO in `treesitter.nix`: hmts.nvim nil-node crash (upstream issue #24).
@@ -134,16 +148,14 @@ Options (`interface.nix`): `enable`, `package` (default `pkgs.opencode`), `extra
 (`attrsOf path`), `contextMode.enable` (default **true**), `contextMode.package` (default
 a locally built `./packages/context-mode`, not `pkgs.context-mode`) / `contextMode.runtime`
 (default `pkgs.bun`), `context7.enable`, `snip.enable`, `ponytail.enable`, `playwright.enable`, `garmin.enable`,
-`skills.enabled` (list of catalog names and the `superpowers` / `social` group names),
-`copilotAutoModel.enable` (default **false**, currently unwired - see Plugins) /
-`copilotAutoModel.autos` (currently unwired; two entries: "Auto Planning" preferring
-`claude-opus-5.5`/`claude-sonnet-5`, "Auto Building" preferring
-`gpt-5.4`/`gpt-5.4-mini`), `ticket.ticketsRepo` (default `eana/agent-tickets`),
+`skills.enabled` (list of catalog names and the `mattpocock` / `superpowers` group names),
+`ticket.ticketsRepo` (default `eana/agent-tickets`),
 `ticket.models.planner` / `ticket.models.builder` (default
 `github-copilot/claude-sonnet-5`) and `ticket.models.builderLight` (default
 `github-copilot/claude-haiku-4.5`), and `extraContext`.
 
-`copilotAutoModel.enable` defaults to false because its plugin only exports OpenCode's v1 API; see HACK comments below. `contextMode.enable` is true by default: context-mode (2.2.4) is loaded as a plugin, not an MCP server, and its old AGENTS.md routing block is no longer appended to `context`.
+The `copilotAutoModel.*` options and the `opencode-github-copilot-auto-model` package were
+removed. `contextMode.enable` is true by default: context-mode (2.2.25) is loaded as a plugin, not an MCP server, and its old AGENTS.md routing block is no longer appended to `context`.
 
 `default.nix` imports only `./interface.nix`. `plugins.nix`, `skills.nix`, `mcp.nix`,
 `lsp.nix` and `permissions.nix` are called as functions with `import ./x.nix { ... }`.
@@ -154,7 +166,10 @@ Under `cfg.enable` it sets:
   snip is enabled, the `garmin-mcp` package when garmin is enabled, and the `repo-wiki`
   package when `repo-wiki` is in `skills.enabled`.
 - `xdg.configFile."snip/config.toml"` from `assets/` when snip is enabled.
-- `xdg.configFile."opencode/cli.json"`: a generated JSON v2 config with `prompt.paste = "full"`, `theme.name` = `gruvbox` when `custom.theme` is gruvbox, `catppuccin` otherwise,
+- `home.activation.opencodeCliJsonSeed`: installs `~/.config/opencode/cli.json` (mode 600)
+  only if it does not exist yet, because OpenCode rewrites the file via rename on
+  theme/keybind/settings changes and would replace a managed symlink. It is a generated JSON
+  v2 config with `prompt.paste = "full"`, `theme.name` = `gruvbox` when `custom.theme` is gruvbox, `catppuccin` otherwise,
   keybinds `session.export` / `terminal.suspend` = `none`, `session.first` = `ctrl+home`,
   `session.last` = `ctrl+end`, `diffs.wrap = "word"`, `session` sidebar/scrollbar/thinking
   settings and `animations = true`. Terminal settings are not written through
@@ -181,32 +196,29 @@ directory `${contextMode}/lib/context-mode` (OpenCode V2 only accepts directorie
 `package.json` exports resolve `./server` to `opencode/plugin.js`), `opencode-snip` and
 `ponytail`, each only when its flag is set. context-mode is never also an MCP server (it then
 serves an empty tool list, upstream #623). context-mode is on by default; snip and ponytail
-are off (jonas enables ponytail in `home/users/jonas/common.nix`).
-The file documents why `opencode-github-copilot-auto-model` is not
-listed here even though its package still exists: it only exports OpenCode's v1 plugin
-API, and OpenCode V2 does not run v1-only plugins. `opencode-github-copilot-auto-model` has no
-plugin alternative and stays unwired until upstream PR #13 (v2 port) ships or a working fork is
-adopted (see `github-copilot-auto-model/issues/10`).
+are off (ponytail is enabled in `home/profiles/workstation.nix`).
 
 #### Skills
 
 - `skills.enabled` is set both as the option default and in `config`:
-  `module.opencode.skills.enabled = catalog.local ++ [ "superpowers" ]`. Because list
-  definitions merge, a host setting such as `skills.enabled = [ "social" ]`
-  (`home/users/jonas/common.nix`) adds to the baseline instead of replacing it. Removing local
-  or superpowers skills requires `lib.mkForce`. The code comment says this opt-out baseline is
+  `module.opencode.skills.enabled = catalog.local ++ [ "mattpocock" "superpowers" ]`. Because
+  list definitions merge, a host setting (`home/profiles/workstation.nix` sets
+  `skills.enabled = [ ]`) adds to the baseline instead of replacing it. Removing local,
+  mattpocock or superpowers skills requires `lib.mkForce`. The code comment says this opt-out baseline is
   intended.
-- `skills-catalog.nix` - `local` (12: flake-parts, ghq-lookup, git-commit, gitlab-cli-tool,
-  nix-check, nix-coding, nix-config, repo-wiki, style, ticket-plan, ticket-run, ticket-task),
-  `anthropic` (1: skill-creator), `superpowers` (14) and `social` (14).
+- `skills-catalog.nix` - `local` (13: flake-parts, ghq-lookup, git-commit, gitlab-cli-tool,
+  nix-check, nix-coding, nix-config, repo-wiki, retro, style, ticket-plan, ticket-run,
+  ticket-task), `anthropic` (1: skill-creator), `mattpocock` (2, as `<category>/<name>`:
+  `engineering/research`, `productivity/handoff`) and `superpowers` (14). The `social` group
+  was removed.
 - `skills.nix` maps `local` names to `assets/.config/opencode/skills/<name>` (except
   `ticket-task`, rendered by `runCommand` with `ticketsRepo` substituted into `SKILL.md` and
-  `references/workflow.md`), fetches `obra/superpowers` v7.0.2 (installed with a
-  `superpowers-` prefix), `inklate/social-skills` v0.1.0 and `anthropics/skills` at revision
-  `e4bb5d9` (installed as `skill-creator`), and expands group names. Unknown names in the
+  `references/workflow.md`), fetches `obra/superpowers` v7.1.0 (installed with a
+  `superpowers-` prefix), `mattpocock/skills` at revision `558baad` (installed under the last
+  path part, e.g. `research`, `handoff`) and `anthropics/skills` at revision `719bc4d`
+  (installed as `skill-creator`), and expands group names. Unknown names in the
   option enum fail evaluation.
-- The option enum is `catalog.local ++ ["superpowers-<name>"] ++ catalog.social` plus the
-  aliases `superpowers` and `social`. `skills.nix` also builds an `anthropic` group and
+- The option enum is `catalog.local ++ (map baseNameOf catalog.mattpocock) ++ ["superpowers-<name>"]` plus the aliases `mattpocock` and `superpowers`. `skills.nix` also builds an `anthropic` group and
   `skill-creator`, but neither is in that enum, so they are currently not selectable.
 
 #### MCP servers
@@ -222,7 +234,8 @@ entries were removed. There is no `context-mode` or `codebase-memory` entry.
 - `lsp.nix` - `nixd` (the command is actually `pkgs.nil`), `jsonls`, `yamlls`, `gopls`,
   `bashls`, `biome`.
 - `permissions.nix` - deny: `age *`, `sops *`, agenix/ragenix, `sudo`, `doas`, `git push`,
-  `nix profile`, `nix-env`, `systemctl`, `launchctl`, `terraform`/`tofu`/`tf destroy`,
+  `nix profile`, `nix-env`, `prek run --all-files`, `pre-commit run --all-files` (agents
+  should run hooks only on changed files), `systemctl`, `launchctl`, `terraform`/`tofu`/`tf destroy`,
   filesystem-wide scans (`find`/`fd`/`rg`/`grep -r`/`du` on `/` or `/nix/store`) and
   destructive root/home ops (`rm -rf /`, `rm -rf ~*`, `chmod -R`/`chown -R` on `/`,
   `dd of=/dev/*`, `mkfs`);
@@ -233,12 +246,11 @@ entries were removed. There is no `context-mode` or `codebase-memory` entry.
 
 #### Packages (`opencode/packages/`)
 
-One directory per package, each with a `default.nix`: `context-mode` (2.2.4),
-`garmin-mcp` (built with `uv2nix` / `pyproject-nix` / `pyproject-build-systems`),
-`opencode-snip` (3.0.1), `opencode-github-copilot-auto-model` (0.2.0), `ponytail` (5.3.2)
-and `repo-wiki` (plus `repo-wiki-index.py` and `repo-wiki-query.py`). The
+One directory per package, each with a `default.nix`: `context-mode` (2.2.25),
+`garmin-mcp` (`Taxuspt/garmin_mcp` at `f1df050`, built with `uv2nix` / `pyproject-nix` /
+`pyproject-build-systems`), `opencode-snip` (3.0.3), `ponytail` (5.3.2) and `repo-wiki` (plus `repo-wiki-index.py` and `repo-wiki-query.py`). The
 `codebase-memory-mcp` and `codebase-memory-opencode` packages were removed in commit
-`603970d`.
+`603970d`; `opencode-github-copilot-auto-model` was removed later.
 
 - `repo-wiki/default.nix` - a `runCommand` that copies
   `assets/.config/opencode/skills/repo-wiki/SKILL.md` to `$out/SKILL.md`, installs the two
@@ -257,25 +269,13 @@ and `repo-wiki` (plus `repo-wiki-index.py` and `repo-wiki-query.py`). The
 
 ## HACK comments
 
-- `opencode/default.nix` (cli.json): HM's `programs.opencode.tui` writes `tui.json`, which
-  OpenCode V2 no longer reads, so `cli.json` is installed via `xdg.configFile` until HM
-  exposes a cli option.
-- `opencode/plugins.nix` (copilotAutoModel, default false): the
-  `opencode-github-copilot-auto-model` plugin exports only OpenCode's v1 API (`{ server }`)
-  instead of v2's `{ setup }`, so OpenCode V2 rejects it at load time; see
-  `github.com/m0wer/opencode-github-copilot-auto-model/issues/10` and the open, unmerged
-  v2-port PR #13. TODO: re-enable once upstream ships v2 support or a working fork is
-  adopted.
-- `opencode/packages/context-mode/default.nix` (2.2.4): `dontInstallAgentSkills = 1`
+- `opencode/packages/context-mode/default.nix` (2.2.25): `dontInstallAgentSkills = 1`
   because the `installAgentSkills` auto-glob picks up duplicate `context-mode` skills under
   other agents' bundles (claude-code/, codex/, pi/) and fails the build; only `skills/*/` is
   installed by hand. (Separate TODO: built locally because nixpkgs is stuck on 1.0.143,
   which lacks `opencode/plugin.js`.) The package is a plain copy (`opencode`, `server.mjs`,
   `cli.mjs`, `hook.mjs`, `hooks`, `skills`, `package.json`) into `lib/context-mode`;
   `default.nix` links its `ctx-doctor`, `ctx-stats` and `ctx-upgrade` skills.
-- `opencode/packages/opencode-github-copilot-auto-model/default.nix`:
-  `workaroundForOpenCodeOptionalHookLoader` adds `server.mjs`, `tui.mjs` and `rpc.mjs` stubs
-  for opencode's optional-entrypoint probe (anomalyco/opencode#48122).
 - `opencode/packages/ponytail/default.nix`: `workaroundForOpencodePluginProbe` stubs
   `tui.mjs`/`rpc.mjs`, adds a CommonJS `gui-experimental.cjs` no-op, and re-exports the real
   entry from `server.mjs`; a missing probed entry otherwise aborts the whole plugin reload,
@@ -286,7 +286,9 @@ and `repo-wiki` (plus `repo-wiki-index.py` and `repo-wiki-query.py`). The
 
 The `codebase-memory-mcp`/`codebase-memory-opencode` HACKs (mimalloc allocator crash,
 hardcoded plugin path substitution) no longer apply; both packages were deleted with the
-rest of the codebase-memory-mcp integration in commit `603970d`.
+rest of the codebase-memory-mcp integration in commit `603970d`. The former cli.json and
+copilotAutoModel HACKs are gone: cli.json is now seeded by an activation script (plain
+comment, no HACK) and the auto-model plugin was removed.
 
 ## Related pages
 

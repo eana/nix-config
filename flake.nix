@@ -98,9 +98,9 @@
       imports = [
         flake-parts.flakeModules.partitions
         inputs.home-manager.flakeModules.default
-        ./configurations/macbox/flake-module.nix
-        ./configurations/nasbox/flake-module.nix
-        ./configurations/nixbox/flake-module.nix
+        ./configurations/darwin/flake-module.nix
+        ./configurations/linux/flake-module.nix
+        ./configurations/synology/flake-module.nix
       ];
 
       # Keeps dev-only inputs (dev-flake) out of the main flake's eval/lock
