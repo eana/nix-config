@@ -148,8 +148,7 @@ and `system.stateVersion = "24.05"`.
   running a shell loop every 5 seconds. It detects the home network by gateway MAC (secret
   `home-gateway-mac`, with legacy SSID fallback) and sets DNS on the first
   `knownNetworkServices` entry with `networksetup`, re-pinning on drift. The MAC is masked in
-  logs. Two `HACK` comments: `wait4path /nix/store` (APFS volume mount race) and the macOS
-  26 SSID removal.
+  logs. One `HACK` comment: the macOS 26 SSID removal.
 
 - `system/environment.nix` - `pathsToLink = [ "/Applications" ]` and an activation script
   aliasing apps into `/Applications/Nix Apps` with `mkalias`. System apps are collected with
