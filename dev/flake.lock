@@ -13,11 +13,11 @@
         "treefmt": "treefmt"
       },
       "locked": {
-        "lastModified": 1797842820,
-        "narHash": "sha256-iAfsPkc3+8VV6mE4sBf+6S7KETg+oxvzem3Jl1pLZGM=",
+        "lastModified": 1798450185,
+        "narHash": "sha256-duc3ovPg761HweZSF3Otf6ah7eLFGlkHZltSH/N3B98=",
         "owner": "terlar",
         "repo": "dev-flake",
-        "rev": "7de11490b789b581a7cbf6d922f289673a64266e",
+        "rev": "8b5b5442533cf5642403de029ba266f8459686cc",
         "type": "github"
       },
       "original": {
