@@ -51,10 +51,9 @@ inline module setting `networking.hostName = hostName`,
 
 - Arguments: `{ eanaLib, inputs, ... }`.
 - `pkgs = import inputs.nixpkgs { system = "aarch64-darwin"; config.allowUnfree = true; }`.
-- Adds overlay `workaroundForAtuinDarwinCheck` to that `pkgs` import. It overrides `atuin`
-  with `doCheck = false` because the atuin e2e test hangs on unsandboxed darwin builds.
-  Upstream fix is NixOS/nixpkgs `34f4a531e8fb` (PR #574509), not yet in the pinned
-  channel. Remove the overlay once the pinned nixpkgs contains it.
+- Adds clang 23 workaround overlays `workaroundMicrosoftGslClang23`,
+  `workaroundGfxstreamClang23` and `workaroundGitstatusClang23` to that `pkgs` import.
+  Remove each once nixpkgs builds the package with clang 23.
 - Modules: `../../hosts/darwin/default.nix`, `inputs.agenix.nixosModules.default`,
   `inputs.home-manager.darwinModules.home-manager`,
   `inputs.nix-homebrew.darwinModules.nix-homebrew`, and the person inline module. The user
@@ -94,8 +93,8 @@ flake modules with `_module.args.eanaLib`. nixbox, macbox and catbox pass the ex
 
 - `allowUnfree`: macbox and catbox set it in the `pkgs` import; nasbox sets it in the `pkgs` import and
   again inline; nixbox sets it through `hosts/shared/nix/default.nix`.
-- The darwin configurations are the only ones with a package overlay: the atuin `doCheck = false`
-  workaround described above.
+- The darwin configurations are the only ones with package overlays: the clang 23
+  workarounds described above.
 - nasbox is a Home Manager configuration, so its buildable output is `activationPackage`.
 - `nixvimInput = inputs.nixvim` is passed as a special argument on all three hosts (here for
   nasbox, in `hosts/{linux,darwin}/home-manager/default.nix` for the others), but no module

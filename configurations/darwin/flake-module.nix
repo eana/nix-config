@@ -1,14 +1,5 @@
 { eanaLib, inputs, ... }:
 let
-  # HACK: atuin e2e test hangs on unsandboxed darwin builds. Fixed upstream in
-  # NixOS/nixpkgs 34f4a531e8fb (PR #574509), not yet in the pinned channel.
-  # TODO: remove once the pinned nixpkgs contains 34f4a531e8fb.
-  workaroundForAtuinDarwinCheck = _: prev: {
-    atuin = prev.atuin.overrideAttrs (_: {
-      doCheck = false;
-    });
-  };
-
   # HACK: microsoft-gsl (pulled in by telegram-desktop) fails to build its
   # tests under clang 23: new -Wlifetime-safety-intra-tu-* warnings plus
   # -Werror. Tests compile in buildPhase, so doCheck alone is not enough.
@@ -72,7 +63,6 @@ let
         system = "aarch64-darwin";
         config.allowUnfree = true;
         overlays = [
-          workaroundForAtuinDarwinCheck
           workaroundMicrosoftGslClang23
           workaroundGfxstreamClang23
           workaroundGitstatusClang23
