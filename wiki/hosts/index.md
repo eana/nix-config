@@ -150,12 +150,9 @@ and `system.stateVersion = "24.05"`.
   `knownNetworkServices` entry with `networksetup`, re-pinning on drift. The MAC is masked in
   logs. One `HACK` comment: the macOS 26 SSID removal.
 
-- `system/environment.nix` - `pathsToLink = [ "/Applications" ]` and an activation script
-  aliasing apps into `/Applications/Nix Apps` with `mkalias`. System apps are collected with
-  `find -type l` over the `buildEnv` (they are symlinks); Home Manager app bundles are
-  instead scanned as `<user home>/Applications/Home Manager Apps/*.app` because home-manager
-  materializes them as real directories. A `HACK`/`TODO` comment marks that hand-rolled
-  scan for removal once nix-darwin or home-manager provides an equivalent alias farm.
+- `system/environment.nix` - `pathsToLink = [ "/Applications" ]`. System apps are copied
+  by nix-darwin into `/Applications/Nix Apps`; Home Manager apps are copied by
+  `targets.darwin.copyApps` into `~/Applications/Home Manager Apps`.
 
 - `system/homebrew.nix` - nix-homebrew (`user = <userName>`, `mutableTaps = false`, taps
   pinned from the `homebrew-core`, `homebrew-cask`, `nikitabobko-tap` inputs) and homebrew
