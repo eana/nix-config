@@ -270,9 +270,9 @@ One directory per package, each with a `default.nix`: `context-mode` (2.2.25),
 ## HACK comments
 
 - `opencode/packages/context-mode/default.nix` (2.2.25): `dontInstallAgentSkills = 1`
-  because the `installAgentSkills` auto-glob picks up duplicate `context-mode` skills under
-  other agents' bundles (claude-code/, codex/, pi/) and fails the build; only `skills/*/` is
-  installed by hand. (Separate TODO: built locally because nixpkgs is stuck on 1.0.143,
+  because the `installAgentSkills` auto-glob picks up duplicate `ctx-doctor`, `ctx-stats`
+  and `ctx-upgrade` skills under other agents' bundles (codex/, pi/) and fails the build;
+  only `skills/*/` is installed by hand. (Separate TODO: built locally because nixpkgs is stuck on 1.0.143,
   which lacks `opencode/plugin.js`.) The package is a plain copy (`opencode`, `server.mjs`,
   `cli.mjs`, `hook.mjs`, `hooks`, `skills`, `package.json`) into `lib/context-mode`;
   `default.nix` links its `ctx-doctor`, `ctx-stats` and `ctx-upgrade` skills.
