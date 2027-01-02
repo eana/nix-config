@@ -10,8 +10,8 @@ let
   src = fetchFromGitHub {
     owner = "Taxuspt";
     repo = "garmin_mcp";
-    rev = "f1df0500dd5d233b5077a260cc21f6073f666798";
-    hash = "sha256-rkWIX7pCp0FYUBeAVv5zZWo65OlUScDRUWuJzyIMYHA=";
+    rev = "6477f0ac60d83fb68a134133f2c33512f069bddd";
+    hash = "sha256-uZbQckvKG43FmcLDot6zy/G46M+QdprMwiye5YUTRyw=";
   };
 
   workspace = uv2nix.lib.workspace.loadWorkspace {
