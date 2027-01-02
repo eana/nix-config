@@ -71,10 +71,9 @@ Synology NAS, x86_64-linux). Host trees are per platform (`hosts/linux`, `hosts/
 - Non-flake sources (`flake = false`): `homebrew-core`, `homebrew-cask`, `nikitabobko-tap`.
 
 The repo defines no global `nixpkgs.overlays`. Overlays in use:
-`pyproject-build-systems.overlays.default` inside `garmin-mcp`, and a darwin-local (`configurations/darwin`)
-`workaroundForAtuinDarwinCheck` overlay that disables the atuin check when importing
-`inputs.nixpkgs` (HACK, removed once the pinned channel contains upstream fix
-`34f4a531e8fb` / PR #574509).
+`pyproject-build-systems.overlays.default` inside `garmin-mcp`, and darwin-local (`configurations/darwin`)
+clang 23 workaround overlays for `microsoft-gsl`, `gfxstream` and `gitstatus` (HACK, removed once
+nixpkgs builds them with clang 23).
 
 ## How a change reaches a host
 

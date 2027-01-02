@@ -270,16 +270,12 @@ One directory per package, each with a `default.nix`: `context-mode` (2.2.25),
 ## HACK comments
 
 - `opencode/packages/context-mode/default.nix` (2.2.25): `dontInstallAgentSkills = 1`
-  because the `installAgentSkills` auto-glob picks up duplicate `context-mode` skills under
-  other agents' bundles (claude-code/, codex/, pi/) and fails the build; only `skills/*/` is
-  installed by hand. (Separate TODO: built locally because nixpkgs is stuck on 1.0.143,
+  because the `installAgentSkills` auto-glob picks up duplicate `ctx-doctor`, `ctx-stats`
+  and `ctx-upgrade` skills under other agents' bundles (codex/, pi/) and fails the build;
+  only `skills/*/` is installed by hand. (Separate TODO: built locally because nixpkgs is stuck on 1.0.143,
   which lacks `opencode/plugin.js`.) The package is a plain copy (`opencode`, `server.mjs`,
   `cli.mjs`, `hook.mjs`, `hooks`, `skills`, `package.json`) into `lib/context-mode`;
   `default.nix` links its `ctx-doctor`, `ctx-stats` and `ctx-upgrade` skills.
-- `opencode/packages/ponytail/default.nix`: `workaroundForOpencodePluginProbe` stubs
-  `tui.mjs`/`rpc.mjs`, adds a CommonJS `gui-experimental.cjs` no-op, and re-exports the real
-  entry from `server.mjs`; a missing probed entry otherwise aborts the whole plugin reload,
-  including built-in provider plugins such as github-copilot.
 - `opencode/packages/garmin-mcp/default.nix`: upstream `uv.lock` only has a fitparse sdist, so
   setuptools is declared as a build-system requirement; wheel `sourcePreference` keeps
   pydantic-core and cryptography from building from sdist.

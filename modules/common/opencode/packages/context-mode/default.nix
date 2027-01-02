@@ -30,9 +30,10 @@ stdenv.mkDerivation (finalAttrs: {
 
   dontBuild = true;
 
-  # HACK: auto-glob installs every **/SKILL.md, hitting duplicate "context-mode"
-  # skills under claude-code/, codex/ and pi/ (other agents' bundles) and
-  # hard-failing the build. Scoped manually to skills/*/ below instead.
+  # HACK: auto-glob installs every **/SKILL.md, hitting duplicate ctx-doctor,
+  # ctx-stats and ctx-upgrade skills under codex/skills/ and pi/skills/
+  # (other agents' bundles) and hard-failing the build. Scoped manually to
+  # skills/*/ below instead.
   # TODO: drop this and the loop if the setup hook gains an exclusion, or
   # context-mode stops shipping the duplicates.
   dontInstallAgentSkills = 1;
